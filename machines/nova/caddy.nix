@@ -31,7 +31,7 @@ in
       plugins = [ "github.com/caddy-dns/cloudflare@v0.2.4" ];
       hash = "sha256-QSiwKqKvSxhksWBF4/MlBOpyXba5xOQ2sRwA0R7399E=";
     };
-    virtualHosts."selfrip.flaked.org" = {
+    virtualHosts."shelfrip.flaked.org" = {
       extraConfig = ''
         bind 100.106.184.73 ${privateDNS.novaIPv4}
         tls {
