@@ -63,10 +63,12 @@ provision. Ordinary ripping does not require it.
 
 ## Drives and first use
 
-The `sg` driver loads at boot. Udev grants `shelfrip` access to optical block and
-matching SCSI generic devices, including newly connected drives. Other storage
-devices retain their permissions. Reconnect a drive after first deployment if it
-still has its previous permissions.
+The `sg` driver loads at boot. The service joins the standard `cdrom` group, which
+the system's udev rules use for optical block and matching SCSI generic devices.
+This covers already-connected drives without requiring a reconnect or ownership
+change. The service does not join `disk`; ordinary storage devices remain
+inaccessible. Deploying this change restarts ShelfRip to apply the new service
+groups, so deploy while no rip is active.
 
 For fingerprints and TheDiscDB identification, manually mount the disc read-only
 at a readable host path such as `/mnt/disc`. Mounting is not automatic. Unmounted
@@ -153,3 +155,16 @@ CADDY="$(nix eval --raw .#nixosConfigurations.lake.pkgs.caddy.outPath)/bin/caddy
   nix shell nixpkgs#python312 --command \
   python -m unittest discover -s tests -p test_shelfrip_proxy.py
 ```
+
+With an optical drive connected, verify the evaluated service groups against its
+block and SCSI-generic device permissions without opening either node:
+
+```sh
+nix eval --json .#nixosConfigurations.lake.config.systemd.services.shelfrip.serviceConfig.SupplementaryGroups > /tmp/shelfrip-optical-groups.json
+SHELFRIP_SERVICE_GROUPS=/tmp/shelfrip-optical-groups.json \
+  nix shell nixpkgs#python312 --command \
+  python -m unittest discover -s tests -p test_shelfrip_optical.py
+```
+
+This requires passwordless sudo for a short-lived process with the service's
+identity and groups. It also checks that ordinary SCSI disk nodes remain denied.

@@ -58,10 +58,6 @@ in
   };
 
   boot.kernelModules = [ "sg" ];
-  services.udev.extraRules = ''
-    SUBSYSTEM=="block", KERNEL=="sr[0-9]*", GROUP="shelfrip", MODE="0660"
-    SUBSYSTEM=="scsi_generic", ATTRS{type}=="5", GROUP="shelfrip", MODE="0660"
-  '';
 
   # Preserve existing library owners; grant access with named and inherited ACLs.
   systemd.services.shelfrip-storage = {
@@ -101,6 +97,9 @@ in
     serviceConfig = {
       User = "shelfrip";
       Group = "shelfrip";
+      # Default udev rules put optical block and SCSI-generic nodes in cdrom.
+      # This also covers devices already connected when the service is deployed.
+      SupplementaryGroups = [ "cdrom" ];
       StateDirectory = "shelfrip";
       StateDirectoryMode = "0700";
       WorkingDirectory = "/var/lib/shelfrip";
