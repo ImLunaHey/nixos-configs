@@ -38,9 +38,13 @@ preserve UI settings. Review settings before inserting a disc. MakeMKV, cyanrip,
 MKVToolNix, FFmpeg, HandBrake, Tesseract, udev and eject are on the service PATH.
 Configure API keys through the UI as needed.
 
-MakeMKV licensing is separate: install its licence in
-`/var/lib/shelfrip/.MakeMKV/settings.conf`, owned by `shelfrip` with mode 0600.
-Do not commit licence keys or API credentials. OpenSubtitles password storage
+The MakeMKV licence is stored encrypted in `secrets/makemkv.json`, accessible to
+Luna and Lake's SOPS age keys. At deployment SOPS exposes it only to the service
+user; startup installs `app_Key` in `/var/lib/shelfrip/.MakeMKV/settings.conf`
+(mode 0600, parent directory 0700). Other MakeMKV preferences are preserved.
+The plaintext key is never embedded in a derivation or committed to Git.
+To rotate it, edit the encrypted file with SOPS. A secret change restarts
+ShelfRip, so apply rotations when no rip is active. OpenSubtitles password storage
 requires an unlocked Secret Service session, which this headless service does not
 provision. Ordinary ripping does not require it.
 
@@ -94,6 +98,8 @@ SHELFRIP_PACKAGE="$PWD/result" nix shell nixpkgs#python312 --command \
   python -m unittest discover -s tests -p test_shelfrip.py
 nix shell nixpkgs#python312 nixpkgs#acl --command \
   python -m unittest discover -s tests -p test_shelfrip_storage.py
+nix shell nixpkgs#python312 --command \
+  python -m unittest discover -s tests -p test_makemkv_license.py
 nix eval --raw .#nixosConfigurations.lake.config.system.build.toplevel.drvPath
 ```
 

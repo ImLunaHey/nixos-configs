@@ -37,6 +37,16 @@ in
     home = "/var/lib/shelfrip";
   };
 
+  sops.secrets.shelfrip-makemkv-license = {
+    sopsFile = ../../secrets/makemkv.json;
+    format = "json";
+    key = "makemkv_license";
+    owner = "shelfrip";
+    group = "shelfrip";
+    mode = "0400";
+    restartUnits = [ "shelfrip.service" ];
+  };
+
   boot.kernelModules = [ "sg" ];
   services.udev.extraRules = ''
     SUBSYSTEM=="block", KERNEL=="sr[0-9]*", GROUP="shelfrip", MODE="0660"
@@ -61,7 +71,7 @@ in
     description = "ShelfRip disc ripping service";
     wantedBy = [ "multi-user.target" ];
     requires = [ "shelfrip-storage.service" ];
-    after = [ "network-online.target" "shelfrip-storage.service" ];
+    after = [ "network-online.target" "shelfrip-storage.service" "sops-install-secrets.service" ];
     wants = [ "network-online.target" ];
     unitConfig.RequiresMountsFor = [ ripDirectory ] ++ libraryDirectories;
     path = (with pkgs; [ makemkv cyanrip mkvtoolnix ffmpeg tesseract handbrake systemd util-linux ]) ++ [ thediscdbScan ];
@@ -71,6 +81,9 @@ in
       SHELFRIP_EXTERNAL_ORIGIN = origin;
     };
     preStart = ''
+      ${pkgs.python3}/bin/python ${./configure-makemkv.py} \
+        ${config.sops.secrets.shelfrip-makemkv-license.path} \
+        /var/lib/shelfrip/.MakeMKV/settings.conf
       if [ ! -e /var/lib/shelfrip/config.json ]; then
         install -m 0600 ${initialSettings} /var/lib/shelfrip/config.json
       fi
