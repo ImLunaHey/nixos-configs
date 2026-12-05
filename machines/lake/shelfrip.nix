@@ -1,4 +1,4 @@
-{ config, lib, pkgs, ... }:
+{ config, lib, pkgs, thediscdbScan, ... }:
 let
   package = pkgs.callPackage ../../packages/shelfrip { };
   address = "100.94.132.48";
@@ -64,7 +64,7 @@ in
     after = [ "network-online.target" "shelfrip-storage.service" ];
     wants = [ "network-online.target" ];
     unitConfig.RequiresMountsFor = [ ripDirectory ] ++ libraryDirectories;
-    path = with pkgs; [ makemkv cyanrip mkvtoolnix ffmpeg tesseract handbrake systemd util-linux ];
+    path = (with pkgs; [ makemkv cyanrip mkvtoolnix ffmpeg tesseract handbrake systemd util-linux ]) ++ [ thediscdbScan ];
     environment = {
       HOME = "/var/lib/shelfrip";
       SHELFRIP_DATA = "/var/lib/shelfrip";

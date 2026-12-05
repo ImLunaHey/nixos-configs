@@ -1,0 +1,284 @@
+[
+  {
+    "pname": "GreenDonut",
+    "version": "15.1.19",
+    "hash": "sha256-T0nRNiKoaUqJLv1LgSI73m2gPdOLw2cuSIYY/U1Tf7w=",
+    "url": "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/52ee4efa-5537-4eae-acb1-a914a4cca686/nuget/v3/flat2/greendonut/15.1.19/greendonut.15.1.19.nupkg"
+  },
+  {
+    "pname": "GreenDonut.Abstractions",
+    "version": "15.1.19",
+    "hash": "sha256-wNvIU2N83GlJZEd4jwBzW4lDkQ+r9yYptQWw8ZmZkPU=",
+    "url": "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/52ee4efa-5537-4eae-acb1-a914a4cca686/nuget/v3/flat2/greendonut.abstractions/15.1.19/greendonut.abstractions.15.1.19.nupkg"
+  },
+  {
+    "pname": "GreenDonut.Data",
+    "version": "15.1.19",
+    "hash": "sha256-RbojYwUdSLVckgFVu9W4R9VRm4I71b3GM7wtCl3v994=",
+    "url": "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/52ee4efa-5537-4eae-acb1-a914a4cca686/nuget/v3/flat2/greendonut.data/15.1.19/greendonut.data.15.1.19.nupkg"
+  },
+  {
+    "pname": "GreenDonut.Data.Abstractions",
+    "version": "15.1.19",
+    "hash": "sha256-h5Cly0rgWrBUQWLzUS6VcRpFc1c1dq/CC0wPgWnGoSQ=",
+    "url": "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/52ee4efa-5537-4eae-acb1-a914a4cca686/nuget/v3/flat2/greendonut.data.abstractions/15.1.19/greendonut.data.abstractions.15.1.19.nupkg"
+  },
+  {
+    "pname": "GreenDonut.Data.Primitives",
+    "version": "15.1.19",
+    "hash": "sha256-p5E06WnvZ7B/kApX3XyRXTr4S9+nPiCgfJDPqUvXHVU=",
+    "url": "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/52ee4efa-5537-4eae-acb1-a914a4cca686/nuget/v3/flat2/greendonut.data.primitives/15.1.19/greendonut.data.primitives.15.1.19.nupkg"
+  },
+  {
+    "pname": "HotChocolate.Abstractions",
+    "version": "15.1.19",
+    "hash": "sha256-wb/FCFPaIYYuV3v5RLaXR3FDmnxKmp4O8Gn8tFUsXm8=",
+    "url": "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/52ee4efa-5537-4eae-acb1-a914a4cca686/nuget/v3/flat2/hotchocolate.abstractions/15.1.19/hotchocolate.abstractions.15.1.19.nupkg"
+  },
+  {
+    "pname": "HotChocolate.Data",
+    "version": "15.1.19",
+    "hash": "sha256-2LBbN8pz0jTgGevjkTCDwXvD/vgJUU4rFCLgMihMR1U=",
+    "url": "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/52ee4efa-5537-4eae-acb1-a914a4cca686/nuget/v3/flat2/hotchocolate.data/15.1.19/hotchocolate.data.15.1.19.nupkg"
+  },
+  {
+    "pname": "HotChocolate.Execution",
+    "version": "15.1.19",
+    "hash": "sha256-Nyx/Qh16QatLtdemTk20RrvlbiprRXafxrqgzu0lJlQ=",
+    "url": "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/52ee4efa-5537-4eae-acb1-a914a4cca686/nuget/v3/flat2/hotchocolate.execution/15.1.19/hotchocolate.execution.15.1.19.nupkg"
+  },
+  {
+    "pname": "HotChocolate.Execution.Abstractions",
+    "version": "15.1.19",
+    "hash": "sha256-96UVpekS70Ka5l2cXn4IFyynb6wRD8Bi+chesgi7Kf0=",
+    "url": "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/52ee4efa-5537-4eae-acb1-a914a4cca686/nuget/v3/flat2/hotchocolate.execution.abstractions/15.1.19/hotchocolate.execution.abstractions.15.1.19.nupkg"
+  },
+  {
+    "pname": "HotChocolate.Execution.Projections",
+    "version": "15.1.19",
+    "hash": "sha256-+hJzjMDmiMd8+ro4zN508KY6dpy8/nBLocN+ZyWKdcY=",
+    "url": "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/52ee4efa-5537-4eae-acb1-a914a4cca686/nuget/v3/flat2/hotchocolate.execution.projections/15.1.19/hotchocolate.execution.projections.15.1.19.nupkg"
+  },
+  {
+    "pname": "HotChocolate.Features",
+    "version": "15.1.19",
+    "hash": "sha256-IiFog2+2pypn+zLZURviNrgICPbJTSJAXk03bRQTmIQ=",
+    "url": "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/52ee4efa-5537-4eae-acb1-a914a4cca686/nuget/v3/flat2/hotchocolate.features/15.1.19/hotchocolate.features.15.1.19.nupkg"
+  },
+  {
+    "pname": "HotChocolate.Fetching",
+    "version": "15.1.19",
+    "hash": "sha256-5CH2Za5G3yiDMs6L54ytzKI0mkRufByLitMSxOeI4yY=",
+    "url": "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/52ee4efa-5537-4eae-acb1-a914a4cca686/nuget/v3/flat2/hotchocolate.fetching/15.1.19/hotchocolate.fetching.15.1.19.nupkg"
+  },
+  {
+    "pname": "HotChocolate.Language",
+    "version": "15.1.19",
+    "hash": "sha256-wD34gH0r/qhQcQVCjQKWi9WSOFWCCnEYYDvp7oyeAcU=",
+    "url": "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/52ee4efa-5537-4eae-acb1-a914a4cca686/nuget/v3/flat2/hotchocolate.language/15.1.19/hotchocolate.language.15.1.19.nupkg"
+  },
+  {
+    "pname": "HotChocolate.Language.SyntaxTree",
+    "version": "15.1.19",
+    "hash": "sha256-BA1FpQS63xbM8f71TbuDFoczRFACaHWrlm8R+wcXYE4=",
+    "url": "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/52ee4efa-5537-4eae-acb1-a914a4cca686/nuget/v3/flat2/hotchocolate.language.syntaxtree/15.1.19/hotchocolate.language.syntaxtree.15.1.19.nupkg"
+  },
+  {
+    "pname": "HotChocolate.Language.Utf8",
+    "version": "15.1.19",
+    "hash": "sha256-p/ucMawLpeIBpUvMd+SniPf7DQd/qFArgTJ254mnZBU=",
+    "url": "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/52ee4efa-5537-4eae-acb1-a914a4cca686/nuget/v3/flat2/hotchocolate.language.utf8/15.1.19/hotchocolate.language.utf8.15.1.19.nupkg"
+  },
+  {
+    "pname": "HotChocolate.Language.Visitors",
+    "version": "15.1.19",
+    "hash": "sha256-ac0gYcj6Ib4tCInzITzqMBWuSUf7waGk75o8jDeZ8eU=",
+    "url": "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/52ee4efa-5537-4eae-acb1-a914a4cca686/nuget/v3/flat2/hotchocolate.language.visitors/15.1.19/hotchocolate.language.visitors.15.1.19.nupkg"
+  },
+  {
+    "pname": "HotChocolate.Language.Web",
+    "version": "15.1.19",
+    "hash": "sha256-GEsY4kBzDcQetXl1tRFyH/iyf23eWu24O5ztKeC1SCY=",
+    "url": "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/52ee4efa-5537-4eae-acb1-a914a4cca686/nuget/v3/flat2/hotchocolate.language.web/15.1.19/hotchocolate.language.web.15.1.19.nupkg"
+  },
+  {
+    "pname": "HotChocolate.Primitives",
+    "version": "15.1.19",
+    "hash": "sha256-bMKN7RZ80DnR6JpaTNRCu98hkjud5YWPuzanxOfY3Fc=",
+    "url": "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/52ee4efa-5537-4eae-acb1-a914a4cca686/nuget/v3/flat2/hotchocolate.primitives/15.1.19/hotchocolate.primitives.15.1.19.nupkg"
+  },
+  {
+    "pname": "HotChocolate.Types",
+    "version": "15.1.19",
+    "hash": "sha256-NpZtwW3NnXnVoJg00NVrYnU0v2H95UwnnkN92EsFVb0=",
+    "url": "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/52ee4efa-5537-4eae-acb1-a914a4cca686/nuget/v3/flat2/hotchocolate.types/15.1.19/hotchocolate.types.15.1.19.nupkg"
+  },
+  {
+    "pname": "HotChocolate.Types.CursorPagination",
+    "version": "15.1.19",
+    "hash": "sha256-m3eNe5h61nqSz/OKCyakZbT/yHg7XcyJxmnGLlkyFVk=",
+    "url": "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/52ee4efa-5537-4eae-acb1-a914a4cca686/nuget/v3/flat2/hotchocolate.types.cursorpagination/15.1.19/hotchocolate.types.cursorpagination.15.1.19.nupkg"
+  },
+  {
+    "pname": "HotChocolate.Types.Shared",
+    "version": "15.1.19",
+    "hash": "sha256-6TxzmfV9xKXHg0eyPLJjUkSmj9yNySIHBYgIh8zcDJ8=",
+    "url": "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/52ee4efa-5537-4eae-acb1-a914a4cca686/nuget/v3/flat2/hotchocolate.types.shared/15.1.19/hotchocolate.types.shared.15.1.19.nupkg"
+  },
+  {
+    "pname": "HotChocolate.Utilities",
+    "version": "15.1.19",
+    "hash": "sha256-tC/b0TRiFgOiWyK95dqUpvpRxMWpU6BOq4rFX7lU6K0=",
+    "url": "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/52ee4efa-5537-4eae-acb1-a914a4cca686/nuget/v3/flat2/hotchocolate.utilities/15.1.19/hotchocolate.utilities.15.1.19.nupkg"
+  },
+  {
+    "pname": "HotChocolate.Utilities.DependencyInjection",
+    "version": "15.1.19",
+    "hash": "sha256-1hjSgs6oRbd8zKJCkU/nIdETgDxLG3SM8wnJCOEvKlM=",
+    "url": "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/52ee4efa-5537-4eae-acb1-a914a4cca686/nuget/v3/flat2/hotchocolate.utilities.dependencyinjection/15.1.19/hotchocolate.utilities.dependencyinjection.15.1.19.nupkg"
+  },
+  {
+    "pname": "HotChocolate.Validation",
+    "version": "15.1.19",
+    "hash": "sha256-LA9w17luoZGz3herX9/dQ2qaCDdBFTs/wgYZNOTbkt8=",
+    "url": "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/52ee4efa-5537-4eae-acb1-a914a4cca686/nuget/v3/flat2/hotchocolate.validation/15.1.19/hotchocolate.validation.15.1.19.nupkg"
+  },
+  {
+    "pname": "Humanizer.Core",
+    "version": "3.0.10",
+    "hash": "sha256-mflSENjDof1Av9M9RLGEQcl4V4keVfH3qIxy/uxJ6FE=",
+    "url": "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/52ee4efa-5537-4eae-acb1-a914a4cca686/nuget/v3/flat2/humanizer.core/3.0.10/humanizer.core.3.0.10.nupkg"
+  },
+  {
+    "pname": "Json.More.Net",
+    "version": "3.0.1",
+    "hash": "sha256-U4Ers0TkbNsrC8TBJsuQcm9IHirf2BRCOf+9uaOhQSs=",
+    "url": "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/52ee4efa-5537-4eae-acb1-a914a4cca686/nuget/v3/flat2/json.more.net/3.0.1/json.more.net.3.0.1.nupkg"
+  },
+  {
+    "pname": "JsonPointer.Net",
+    "version": "7.0.3",
+    "hash": "sha256-K/R8lruhgsehLcxNQhRkoAOMY4Xr5XIb4q41O8hlhIg=",
+    "url": "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/52ee4efa-5537-4eae-acb1-a914a4cca686/nuget/v3/flat2/jsonpointer.net/7.0.3/jsonpointer.net.7.0.3.nupkg"
+  },
+  {
+    "pname": "JsonSchema.Net",
+    "version": "9.4.1",
+    "hash": "sha256-C9MHyVYBUWYjFMmt8ZtsHT7SCgMVZDO9otV1ryf7bmA=",
+    "url": "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/52ee4efa-5537-4eae-acb1-a914a4cca686/nuget/v3/flat2/jsonschema.net/9.4.1/jsonschema.net.9.4.1.nupkg"
+  },
+  {
+    "pname": "Microsoft.ApplicationInsights",
+    "version": "2.23.0",
+    "hash": "sha256-5sf3bg7CZZjHseK+F3foOchEhmVeioePxMZVvS6Rjb0=",
+    "url": "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/52ee4efa-5537-4eae-acb1-a914a4cca686/nuget/v3/flat2/microsoft.applicationinsights/2.23.0/microsoft.applicationinsights.2.23.0.nupkg"
+  },
+  {
+    "pname": "Microsoft.Bcl.AsyncInterfaces",
+    "version": "6.0.0",
+    "hash": "sha256-49+H/iFwp+AfCICvWcqo9us4CzxApPKC37Q5Eqrw+JU=",
+    "url": "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/52ee4efa-5537-4eae-acb1-a914a4cca686/nuget/v3/flat2/microsoft.bcl.asyncinterfaces/6.0.0/microsoft.bcl.asyncinterfaces.6.0.0.nupkg"
+  },
+  {
+    "pname": "Microsoft.Extensions.DependencyInjection",
+    "version": "9.0.2",
+    "hash": "sha256-jNQVj2Xo7wzVdNDu27bLbYCVUOF8yDVrFtC3cZ9OsXo=",
+    "url": "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/52ee4efa-5537-4eae-acb1-a914a4cca686/nuget/v3/flat2/microsoft.extensions.dependencyinjection/9.0.2/microsoft.extensions.dependencyinjection.9.0.2.nupkg"
+  },
+  {
+    "pname": "Microsoft.Extensions.ObjectPool",
+    "version": "9.0.2",
+    "hash": "sha256-btrvR6oEoXa152biijpLMDAf0v4fNlvHgkA+9BZZhko=",
+    "url": "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/52ee4efa-5537-4eae-acb1-a914a4cca686/nuget/v3/flat2/microsoft.extensions.objectpool/9.0.2/microsoft.extensions.objectpool.9.0.2.nupkg"
+  },
+  {
+    "pname": "Microsoft.Testing.Extensions.Telemetry",
+    "version": "2.5.1",
+    "hash": "sha256-oUfepzPeFMcOISetmTpWPKNSytXI6TCrpyf+TATzjZQ=",
+    "url": "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/52ee4efa-5537-4eae-acb1-a914a4cca686/nuget/v3/flat2/microsoft.testing.extensions.telemetry/2.5.1/microsoft.testing.extensions.telemetry.2.5.1.nupkg"
+  },
+  {
+    "pname": "Microsoft.Testing.Extensions.TrxReport.Abstractions",
+    "version": "2.5.1",
+    "hash": "sha256-RSOwqSdDpTOZzb1UpG3XtEH7gC5RSzIxO3eNsMHQdLs=",
+    "url": "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/52ee4efa-5537-4eae-acb1-a914a4cca686/nuget/v3/flat2/microsoft.testing.extensions.trxreport.abstractions/2.5.1/microsoft.testing.extensions.trxreport.abstractions.2.5.1.nupkg"
+  },
+  {
+    "pname": "Microsoft.Testing.Platform",
+    "version": "2.5.1",
+    "hash": "sha256-fTUJLHC4ZZkxSt8Fv0pwYdoD/AjI5JPwKdpr1Npu82k=",
+    "url": "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/52ee4efa-5537-4eae-acb1-a914a4cca686/nuget/v3/flat2/microsoft.testing.platform/2.5.1/microsoft.testing.platform.2.5.1.nupkg"
+  },
+  {
+    "pname": "Microsoft.Testing.Platform.MSBuild",
+    "version": "2.5.1",
+    "hash": "sha256-M1E2gk5/m8i8d/ZwDd9TaiZPKyejB8MhQ737rBKpj2k=",
+    "url": "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/52ee4efa-5537-4eae-acb1-a914a4cca686/nuget/v3/flat2/microsoft.testing.platform.msbuild/2.5.1/microsoft.testing.platform.msbuild.2.5.1.nupkg"
+  },
+  {
+    "pname": "Microsoft.Win32.Registry",
+    "version": "5.0.0",
+    "hash": "sha256-9kylPGfKZc58yFqNKa77stomcoNnMeERXozWJzDcUIA=",
+    "url": "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/52ee4efa-5537-4eae-acb1-a914a4cca686/nuget/v3/flat2/microsoft.win32.registry/5.0.0/microsoft.win32.registry.5.0.0.nupkg"
+  },
+  {
+    "pname": "System.CommandLine",
+    "version": "2.0.14",
+    "hash": "sha256-JtMJJZrE/8x2CS8PVklFnnfzIUM5D5gBmuI7bSxZJmc=",
+    "url": "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/52ee4efa-5537-4eae-acb1-a914a4cca686/nuget/v3/flat2/system.commandline/2.0.14/system.commandline.2.0.14.nupkg"
+  },
+  {
+    "pname": "System.Security.AccessControl",
+    "version": "6.0.1",
+    "hash": "sha256-Ri4m95ZBfopDUGVahbvUIzuUy9D3FQwcXprP2I6IUUE=",
+    "url": "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/52ee4efa-5537-4eae-acb1-a914a4cca686/nuget/v3/flat2/system.security.accesscontrol/6.0.1/system.security.accesscontrol.6.0.1.nupkg"
+  },
+  {
+    "pname": "xunit.analyzers",
+    "version": "2.2.0",
+    "hash": "sha256-ZtPDtkLh8c6qcCwOHYkB2Rgmi/F3aQvCcKNNaAsj0iU=",
+    "url": "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/52ee4efa-5537-4eae-acb1-a914a4cca686/nuget/v3/flat2/xunit.analyzers/2.2.0/xunit.analyzers.2.2.0.nupkg"
+  },
+  {
+    "pname": "xunit.v3.assert",
+    "version": "4.0.2",
+    "hash": "sha256-+C5zX4/TZGSpecqVS9Z6wjG8Z4jGj3LmDAyP0UQvFkg=",
+    "url": "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/52ee4efa-5537-4eae-acb1-a914a4cca686/nuget/v3/flat2/xunit.v3.assert/4.0.2/xunit.v3.assert.4.0.2.nupkg"
+  },
+  {
+    "pname": "xunit.v3.common",
+    "version": "4.0.2",
+    "hash": "sha256-FnlhYa5z5PyukvwlXMz+p+QlPTaod2cRzSN7uW+NIXk=",
+    "url": "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/52ee4efa-5537-4eae-acb1-a914a4cca686/nuget/v3/flat2/xunit.v3.common/4.0.2/xunit.v3.common.4.0.2.nupkg"
+  },
+  {
+    "pname": "xunit.v3.core.mtp-v2",
+    "version": "4.0.2",
+    "hash": "sha256-eE7QxlVYgGNtw9z4SydVm80n8VAkLH7/eealDRmRPXI=",
+    "url": "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/52ee4efa-5537-4eae-acb1-a914a4cca686/nuget/v3/flat2/xunit.v3.core.mtp-v2/4.0.2/xunit.v3.core.mtp-v2.4.0.2.nupkg"
+  },
+  {
+    "pname": "xunit.v3.extensibility.core",
+    "version": "4.0.2",
+    "hash": "sha256-1IsWQHkATKBQfha64nVt6SOfgDmZrHI5V9N31J4xm3s=",
+    "url": "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/52ee4efa-5537-4eae-acb1-a914a4cca686/nuget/v3/flat2/xunit.v3.extensibility.core/4.0.2/xunit.v3.extensibility.core.4.0.2.nupkg"
+  },
+  {
+    "pname": "xunit.v3.mtp-v2",
+    "version": "4.0.2",
+    "hash": "sha256-6NN4hUd15HhxFOuaQRtV8qPkAgeS18YzET4m2UOMv6U=",
+    "url": "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/52ee4efa-5537-4eae-acb1-a914a4cca686/nuget/v3/flat2/xunit.v3.mtp-v2/4.0.2/xunit.v3.mtp-v2.4.0.2.nupkg"
+  },
+  {
+    "pname": "xunit.v3.runner.common",
+    "version": "4.0.2",
+    "hash": "sha256-1OTUcxT0p7j1aQrjyzsuNomUQ/CXFzxAdkqXvQctgOM=",
+    "url": "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/52ee4efa-5537-4eae-acb1-a914a4cca686/nuget/v3/flat2/xunit.v3.runner.common/4.0.2/xunit.v3.runner.common.4.0.2.nupkg"
+  },
+  {
+    "pname": "xunit.v3.runner.inproc.console",
+    "version": "4.0.2",
+    "hash": "sha256-JACQ2Q1SKdl4IYVCX4iTB+3Kv+aDxYnR54Vv1jDAds0=",
+    "url": "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/52ee4efa-5537-4eae-acb1-a914a4cca686/nuget/v3/flat2/xunit.v3.runner.inproc.console/4.0.2/xunit.v3.runner.inproc.console.4.0.2.nupkg"
+  }
+]

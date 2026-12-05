@@ -53,7 +53,11 @@ still has its previous permissions.
 
 For fingerprints and TheDiscDB identification, manually mount the disc read-only
 at a readable host path such as `/mnt/disc`. Mounting is not automatic. Unmounted
-discs can still rip through MakeMKV. The optional TheDiscDB scanner is not bundled.
+discs can still rip through MakeMKV. TheDiscDB's scanner is built from pinned
+source and included on the service PATH. Leave the scanner setting empty to
+discover it automatically. For mounted discs, ShelfRip runs it before ripping
+and saves `disc.odm.json` alongside the rip metadata. Nothing is uploaded
+automatically; upload the manifest yourself through TheDiscDB's contribution UI.
 
 Check `systemctl status shelfrip caddy cloudflare-dns-sync` and
 `journalctl -u shelfrip -u caddy -u cloudflare-dns-sync`. Confirm DNS resolves to
@@ -76,6 +80,14 @@ external-origin change. Update the revision and hash in
 `packages/shelfrip/default.nix` and rebuild to upgrade. The application is immutable.
 The full upstream Python/JavaScript suite runs during the package build.
 
+The scanner is pinned to TheDiscDb/web commit
+`ac1a1d83325ac1000a51c967e2bd404f2b3be9f7` in `packages/thediscdb-scan`, with a
+hashed NuGet dependency lockfile. Its upstream CLI tests run during the build.
+Only its stable .NET 11 SDK/runtime come from the separate `nixpkgs-discscan`
+input; the host package pin stays unchanged. When updating scanner dependencies,
+run `nix build .#thediscdb-scan.fetch-deps -o scanner-fetch-deps`, then
+`./scanner-fetch-deps packages/thediscdb-scan/deps.json`, and rebuild/test.
+
 ```sh
 nix build .#shelfrip
 SHELFRIP_PACKAGE="$PWD/result" nix shell nixpkgs#python312 --command \
@@ -91,3 +103,20 @@ verifies shutdown on SIGTERM. It does not rip media.
 The storage test uses real ACL operations on temporary files with simulated ZFS
 metadata. It checks existing ownership/content, inherited access, symlink
 exclusion, repeat runs and refusal to create paths without a mounted ZFS pool.
+
+To test the packaged scanner through ShelfRip's actual discovery and supervised
+manifest-generation code using upstream DVD metadata fixtures:
+
+```sh
+nix build .#shelfrip -o result-shelfrip
+nix build .#thediscdb-scan -o result-scanner
+SHELFRIP_PACKAGE="$PWD/result-shelfrip" \
+THEDISCDB_SCAN_PACKAGE="$PWD/result-scanner" \
+THEDISCDB_SCAN_SOURCE="$(nix eval --raw .#thediscdb-scan.src.outPath)" \
+  nix shell nixpkgs#python312 --command \
+  python -m unittest discover -s tests -p test_shelfrip_scanner.py
+```
+
+This verifies a real DVD manifest, PATH discovery and failed-scan cleanup without
+a physical drive, network uploads or video payloads. Physical-drive scanner
+validation remains a deployment check.
