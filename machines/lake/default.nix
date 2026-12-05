@@ -13,6 +13,7 @@
     ./netbird.nix
     ./networking.nix
     ./samba.nix
+    ./shelfrip.nix
     ./services.nix
     ./smartd.nix
     ./storage.nix

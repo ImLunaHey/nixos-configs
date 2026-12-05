@@ -66,6 +66,8 @@
       in {
         board = pkgs.callPackage ./packages/board { };
         board-t3-bridge = pkgs.callPackage ./packages/board-bridge { };
+      } // nixpkgs.lib.optionalAttrs (system == "x86_64-linux") {
+        shelfrip = pkgs.callPackage ./packages/shelfrip { };
       });
 
     nixosModules = {
