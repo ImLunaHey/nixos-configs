@@ -5,10 +5,19 @@ let
   hostname = "selfrip.flaked.org";
   origin = "https://${hostname}";
   ripDirectory = "/mnt/storage/rips/shelfrip";
-  libraryDirectory = "/mnt/storage/media/shelfrip";
+  libraryDirectory = "/mnt/storage/media";
+  libraryDirectories = map (name: "${libraryDirectory}/${name}") [ "movies" "shows" "music" ];
+  prepareStorage = pkgs.writeShellApplication {
+    name = "prepare-shelfrip-storage";
+    runtimeInputs = with pkgs; [ acl coreutils findutils util-linux zfs ];
+    text = builtins.readFile ./prepare-shelfrip-storage.sh;
+  };
   initialSettings = pkgs.writeText "shelfrip-initial-settings.json" (builtins.toJSON {
     output_root = ripDirectory;
     plex_library_root = libraryDirectory;
+    movies_folder = "${libraryDirectory}/movies";
+    tv_folder = "${libraryDirectory}/shows";
+    music_library_root = "${libraryDirectory}/music";
     auto_rip = false;
     auto_file = false;
     app_window = false;
@@ -34,19 +43,17 @@ in
     SUBSYSTEM=="scsi_generic", ATTRS{type}=="5", GROUP="shelfrip", MODE="0660"
   '';
 
-  # Own only dedicated subdirectories, leaving the existing library untouched.
+  # Preserve existing library owners; grant access with named and inherited ACLs.
   systemd.services.shelfrip-storage = {
     description = "Create ShelfRip's media directories";
     requires = [ "zfs-mount.service" ];
-    after = [ "zfs-mount.service" "systemd-tmpfiles-setup.service" ];
+    after = [ "zfs-mount.service" "systemd-tmpfiles-setup.service" "lake-media-permissions.service" ];
     before = [ "shelfrip.service" ];
     unitConfig.RequiresMountsFor = [ "/mnt/storage" ];
     serviceConfig.Type = "oneshot";
     serviceConfig.RemainAfterExit = true;
     script = ''
-      test "$(${pkgs.util-linux}/bin/findmnt -n -o FSTYPE -T /mnt/storage)" = zfs
-      ${pkgs.coreutils}/bin/install -d -m 0755 -o shelfrip -g shelfrip \
-        ${ripDirectory} ${libraryDirectory}
+      ${prepareStorage}/bin/prepare-shelfrip-storage shelfrip ${ripDirectory} ${lib.escapeShellArgs libraryDirectories}
     '';
   };
 
@@ -56,7 +63,7 @@ in
     requires = [ "shelfrip-storage.service" ];
     after = [ "network-online.target" "shelfrip-storage.service" ];
     wants = [ "network-online.target" ];
-    unitConfig.RequiresMountsFor = [ ripDirectory libraryDirectory ];
+    unitConfig.RequiresMountsFor = [ ripDirectory ] ++ libraryDirectories;
     path = with pkgs; [ makemkv cyanrip mkvtoolnix ffmpeg tesseract handbrake systemd util-linux ];
     environment = {
       HOME = "/var/lib/shelfrip";
@@ -83,7 +90,7 @@ in
       NoNewPrivileges = true;
       ProtectSystem = "strict";
       ProtectHome = true;
-      ReadWritePaths = [ ripDirectory libraryDirectory ];
+      ReadWritePaths = [ ripDirectory ] ++ libraryDirectories;
       PrivateTmp = true;
       # Keep optical devices and host disc mounts visible.
       PrivateDevices = false;

@@ -15,13 +15,22 @@ The proxy is not exposed over LAN or NetBird.
 
 - Settings, catalog, logs and MakeMKV's home: `/var/lib/shelfrip` (service user only).
 - Rip folder: `/mnt/storage/rips/shelfrip`.
-- Library folder: `/mnt/storage/media/shelfrip`.
+- Movies: `/mnt/storage/media/movies`.
+- TV shows: `/mnt/storage/media/shows`.
+- Music: `/mnt/storage/media/music`.
 
-Only these new media subdirectories are owned by `shelfrip`. Existing media and
-Samba ownership are unchanged; the existing root-backed Samba shares can access
-the new folders. Storage setup refuses to create directories unless `/mnt/storage`
-is on ZFS. To use another library, also update the service's writable paths and
-filesystem permissions.
+Rips are staged separately, then filed into the existing libraries used by Nova.
+All three destinations are set explicitly, so ShelfRip does not create a separate
+library or guess folder names. Existing ownership (including the music container's
+UID) is preserved. Storage setup enables POSIX ACLs on the backing ZFS datasets
+if disabled, grants `shelfrip` access to existing files/directories in these three
+libraries, and adds default ACLs for future additions. It does not follow symlinks
+into unrelated storage. Only staging is owned by the service user.
+
+Setup refuses to create directories on a non-ZFS filesystem when the pool is
+unmounted. The application can write staging and these three library trees;
+other media folders remain read-only in the service. To use another library,
+also update the service's writable paths and filesystem permissions.
 
 Initial settings disable auto-rip, auto-file, tray, sounds and the desktop window.
 They are seeded only when `config.json` does not exist; later starts and upgrades
@@ -55,7 +64,7 @@ destination. The UI's Quit action is followed by a service restart; use
 `systemctl stop shelfrip` to stop it until the next boot/start. Stopping or
 restarting the service cancels active rips.
 
-Validate discovery, a manual rip, cancellation and filing into the new library
+Validate discovery, a manual rip, cancellation and filing into the existing library
 before enabling automation. This change does not deploy to Lake or establish
 physical-drive validation there.
 
@@ -71,9 +80,14 @@ The full upstream Python/JavaScript suite runs during the package build.
 nix build .#shelfrip
 SHELFRIP_PACKAGE="$PWD/result" nix shell nixpkgs#python312 --command \
   python -m unittest discover -s tests -p test_shelfrip.py
+nix shell nixpkgs#python312 nixpkgs#acl --command \
+  python -m unittest discover -s tests -p test_shelfrip_storage.py
 nix eval --raw .#nixosConfigurations.lake.config.system.build.toplevel.drvPath
 ```
 
 The installed-package test starts the real headless server with temporary state,
 checks the page and proxy Host/Origin rules, preserves disabled automation, and
 verifies shutdown on SIGTERM. It does not rip media.
+The storage test uses real ACL operations on temporary files with simulated ZFS
+metadata. It checks existing ownership/content, inherited access, symlink
+exclusion, repeat runs and refusal to create paths without a mounted ZFS pool.
