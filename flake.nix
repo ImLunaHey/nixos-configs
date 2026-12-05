@@ -12,6 +12,9 @@
     # Toolchain for T3 Code and its coding providers.
     nixpkgs-t3code.url = "github:NixOS/nixpkgs/f4a03c008967841f2a0b3cb7c436fc6fc31671f6";
 
+    # TheDiscDB requires stable .NET 11; the host pin still supplies its RC.
+    nixpkgs-discscan.url = "github:NixOS/nixpkgs/c555305170f8bdcc9d420912c04cdf3d6d61d08c";
+
     # macOS tracks nixpkgs-unstable, which is what nix-darwin's master branch
     # requires (their release numbers must match). Kept separate so the servers'
     # channel is unaffected.
@@ -66,6 +69,11 @@
       in {
         board = pkgs.callPackage ./packages/board { };
         board-t3-bridge = pkgs.callPackage ./packages/board-bridge { };
+      } // nixpkgs.lib.optionalAttrs (system == "x86_64-linux") {
+        shelfrip = pkgs.callPackage ./packages/shelfrip { };
+        thediscdb-scan = pkgs.callPackage ./packages/thediscdb-scan {
+          inherit (inputs.nixpkgs-discscan.legacyPackages.${system}) dotnet-sdk_11 dotnet-runtime_11;
+        };
       });
 
     nixosModules = {
@@ -124,6 +132,7 @@
       lake = nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
         specialArgs.t3codePkgs = nixpkgs-t3code.legacyPackages.x86_64-linux;
+        specialArgs.thediscdbScan = self.packages.x86_64-linux.thediscdb-scan;
         modules = [
           inputs.fleet-monitor.nixosModules.default
           ./common.nix
