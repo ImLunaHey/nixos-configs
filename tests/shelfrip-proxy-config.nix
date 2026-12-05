@@ -9,7 +9,7 @@ in {
   lakeCloudflareSecret = lake.sops.secrets ? cloudflare_api_token;
   origin = lake.systemd.services.shelfrip.environment.SHELFRIP_EXTERNAL_ORIGIN;
   relayConfig = builtins.head (builtins.match ".* --config ([^ ]+) --adapter.*" start);
-  novaVhost = nova.services.caddy.virtualHosts."selfrip.flaked.org".extraConfig;
+  novaVhost = nova.services.caddy.virtualHosts."shelfrip.flaked.org".extraConfig;
   cloudflareAddress = nova.services.cloudflare-dns.ip;
   privateDNS = (import ../infrastructure/netbird-dns.nix).services;
   lakeAddress = peers.lake.ip;

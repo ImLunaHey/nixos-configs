@@ -23,11 +23,11 @@ class ShelfRipProxy(unittest.TestCase):
         config = json.loads(Path(os.environ["SHELFRIP_PROXY_TOPOLOGY"]).read_text())
         self.assertFalse(config["lakeCaddyEnabled"], "Lake must not claim HTTPS port 443")
         self.assertFalse(config["lakeCloudflareSecret"])
-        self.assertEqual(config["origin"], "https://selfrip.flaked.org")
+        self.assertEqual(config["origin"], "https://shelfrip.flaked.org")
         self.assertIn(f'reverse_proxy {config["lakeAddress"]}:8787', config["novaVhost"])
         self.assertIn("dns cloudflare", config["novaVhost"])
         self.assertEqual(config["cloudflareAddress"], "100.106.184.73")
-        dns = next(item for item in config["privateDNS"] if item["domain"] == "selfrip.flaked.org")
+        dns = next(item for item in config["privateDNS"] if item["domain"] == "shelfrip.flaked.org")
         self.assertEqual(dns["address"], config["novaAddress"])
         self.assertNotIn("header_up", config["novaVhost"])
 
@@ -83,7 +83,7 @@ class ShelfRipProxy(unittest.TestCase):
                                                                     source_address=(source, 0))
                             try:
                                 connection.request("POST", "/api/scan", body=b"{}", headers={
-                                    "Host": "selfrip.flaked.org", "Origin": config["origin"],
+                                    "Host": "shelfrip.flaked.org", "Origin": config["origin"],
                                     "X-Forwarded-For": "127.0.0.2"})
                                 response = connection.getresponse()
                                 return response.status, response.read()
@@ -92,7 +92,7 @@ class ShelfRipProxy(unittest.TestCase):
 
                         status, body = request("127.0.0.2")
                         self.assertEqual(status, 200)
-                        self.assertEqual(json.loads(body), {"host": "selfrip.flaked.org", "origin": config["origin"]})
+                        self.assertEqual(json.loads(body), {"host": "shelfrip.flaked.org", "origin": config["origin"]})
                         self.assertEqual(request("127.0.0.1")[0], 403,
                                          "untrusted peers must not bypass access with forwarded headers")
                     finally:

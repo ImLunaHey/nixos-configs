@@ -1,11 +1,11 @@
 # ShelfRip on Lake
 
-After deploying Lake and Nova, open `https://selfrip.flaked.org`. Nova's existing
+After deploying Lake and Nova, open `https://shelfrip.flaked.org`. Nova's existing
 Caddy service terminates HTTPS alongside the other `flaked.org` applications.
 It preserves Host and Origin and forwards over NetBird to Lake's dedicated
 `100.66.200.157:8787` relay. The relay accepts only Nova (`100.66.196.73`) and
 forwards to ShelfRip at `127.0.0.1:8765`. The app's external origin remains
-`https://selfrip.flaked.org`.
+`https://shelfrip.flaked.org`.
 
 Lake does not bind ports 80/443 or manage certificates for ShelfRip. This avoids
 conflicting with the existing listener on `100.94.132.48:443`. Its owner was not

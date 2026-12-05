@@ -2,7 +2,7 @@
 let
   package = pkgs.callPackage ../../packages/shelfrip { };
   peers = (import ../../infrastructure/netbird-access.nix).peers;
-  hostname = "selfrip.flaked.org";
+  hostname = "shelfrip.flaked.org";
   origin = "https://${hostname}";
   ripDirectory = "/mnt/storage/rips/shelfrip";
   libraryDirectory = "/mnt/storage/media";
