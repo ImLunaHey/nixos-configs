@@ -1,6 +1,7 @@
 { config, pkgs, ... }:
 let
   privateDNS = import ../../infrastructure/netbird-dns.nix;
+  peers = (import ../../infrastructure/netbird-access.nix).peers;
   jellyfinProxy = ''
     encode zstd gzip
     # UDP/443 is not exposed by the private access policy. Clear cached QUIC
@@ -29,6 +30,18 @@ in
     package = pkgs.caddy.withPlugins {
       plugins = [ "github.com/caddy-dns/cloudflare@v0.2.4" ];
       hash = "sha256-QSiwKqKvSxhksWBF4/MlBOpyXba5xOQ2sRwA0R7399E=";
+    };
+    virtualHosts."selfrip.flaked.org" = {
+      extraConfig = ''
+        bind 100.106.184.73 ${privateDNS.novaIPv4}
+        tls {
+          dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+          resolvers 1.1.1.1
+        }
+        header Alt-Svc "clear"
+        # Preserve Host and Origin for ShelfRip's external-origin checks.
+        reverse_proxy ${peers.lake.ip}:8787
+      '';
     };
     virtualHosts."matrix.flaked.org" = {
       extraConfig = ''
