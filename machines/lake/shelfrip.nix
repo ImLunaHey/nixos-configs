@@ -1,7 +1,7 @@
 { config, lib, pkgs, thediscdbScan, ... }:
 let
   package = pkgs.callPackage ../../packages/shelfrip { };
-  address = "100.94.132.48";
+  peers = (import ../../infrastructure/netbird-access.nix).peers;
   hostname = "selfrip.flaked.org";
   origin = "https://${hostname}";
   ripDirectory = "/mnt/storage/rips/shelfrip";
@@ -24,10 +24,20 @@ let
     tray_icon = false;
     sounds = false;
   });
+  proxyConfig = pkgs.writeText "shelfrip-Caddyfile" ''
+    {
+      admin off
+      auto_https off
+    }
+    http://:8787 {
+      bind ${peers.lake.ip}
+      @denied not remote_ip ${peers.nova.ip}
+      respond @denied "Forbidden" 403
+      reverse_proxy 127.0.0.1:8765
+    }
+  '';
 in
 {
-  imports = [ ../../modules/cloudflare-dns.nix ];
-
   nixpkgs.config.allowUnfreePredicate = pkg: lib.getName pkg == "makemkv";
 
   users.groups.shelfrip = { };
@@ -110,40 +120,24 @@ in
     };
   };
 
-  services.caddy = {
-    enable = true;
-    openFirewall = false;
-    package = pkgs.caddy.withPlugins {
-      plugins = [ "github.com/caddy-dns/cloudflare@v0.2.4" ];
-      hash = "sha256-QSiwKqKvSxhksWBF4/MlBOpyXba5xOQ2sRwA0R7399E=";
-    };
-    virtualHosts.${hostname}.extraConfig = ''
-      bind ${address}
-      tls {
-        dns cloudflare {env.CLOUDFLARE_API_TOKEN}
-        resolvers 1.1.1.1
-      }
-      reverse_proxy 127.0.0.1:8765
-    '';
-  };
-  services.cloudflare-dns = {
-    enable = true;
-    zone = "flaked.org";
-    ip = address;
-  };
-  sops.secrets.cloudflare_api_token = {
-    restartUnits = [ "caddy.service" "cloudflare-dns-sync.service" ];
-  };
-  systemd.services.caddy = {
-    after = [ "tailscale-autoauth.service" "shelfrip.service" ];
-    wants = [ "tailscale-autoauth.service" "shelfrip.service" ];
-    startLimitIntervalSec = lib.mkForce 0;
+  # Nova owns the public hostname and TLS. Leave Lake's existing 443 listener alone.
+  systemd.services.shelfrip-proxy = {
+    description = "ShelfRip backend proxy for Nova";
+    wantedBy = [ "multi-user.target" ];
+    after = [ "netbird.service" "shelfrip.service" ];
+    wants = [ "netbird.service" "shelfrip.service" ];
+    unitConfig.StartLimitIntervalSec = 0;
     serviceConfig = {
-      EnvironmentFile = config.sops.secrets.cloudflare_api_token.path;
-      Restart = "on-failure";
+      DynamicUser = true;
+      ExecStart = "${pkgs.caddy}/bin/caddy run --config ${proxyConfig} --adapter caddyfile";
+      Restart = "always";
       RestartSec = "5s";
+      NoNewPrivileges = true;
+      ProtectSystem = "strict";
+      ProtectHome = true;
+      PrivateTmp = true;
     };
   };
 
-  networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 80 443 ];
+  networking.firewall.interfaces.wt0.allowedTCPPorts = [ 8787 ];
 }

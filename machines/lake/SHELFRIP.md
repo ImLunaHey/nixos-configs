@@ -1,15 +1,28 @@
 # ShelfRip on Lake
 
-After deployment, open `https://selfrip.flaked.org` over Tailscale. Caddy binds
-only Lake's Tailscale address and preserves Host and Origin. ShelfRip listens on
-`127.0.0.1:8765`, with `SHELFRIP_EXTERNAL_ORIGIN=https://selfrip.flaked.org`.
-The shared Cloudflare DNS module creates a DNS-only A record pointing to
-`100.94.132.48`. Caddy obtains and renews HTTPS certificates through Cloudflare
-DNS challenges using the existing encrypted `cloudflare_api_token` secret.
-HTTP redirects to HTTPS; the former port 8787 endpoint is removed.
-ShelfRip has no login: restrict access to trusted
-users in the tailnet policy, since they can configure programs run by the service.
-The proxy is not exposed over LAN or NetBird.
+After deploying Lake and Nova, open `https://selfrip.flaked.org`. Nova's existing
+Caddy service terminates HTTPS alongside the other `flaked.org` applications.
+It preserves Host and Origin and forwards over NetBird to Lake's dedicated
+`100.66.200.157:8787` relay. The relay accepts only Nova (`100.66.196.73`) and
+forwards to ShelfRip at `127.0.0.1:8765`. The app's external origin remains
+`https://selfrip.flaked.org`.
+
+Lake does not bind ports 80/443 or manage certificates for ShelfRip. This avoids
+conflicting with the existing listener on `100.94.132.48:443`. Its owner was not
+identified remotely; this setup leaves it untouched.
+
+Nova's existing Cloudflare sync updates the DNS-only A record to its Tailscale
+address (`100.106.184.73`), and its existing DNS challenge handles certificates.
+The NetBird DNS manifest maps the same hostname to Nova's NetBird address
+(`100.66.196.73`); apply it through `scripts/sync-netbird-dns.py` using the normal
+infrastructure DNS sync process for NetBird-only clients. DNS caches may retain
+the old Lake address briefly after deployment. The standard deployment order
+(Lake, then Nova) installs the backend before enabling the HTTPS route.
+
+ShelfRip has no login: restrict the VPN's HTTPS access to trusted users, since
+they can configure programs run by the service. Lake's relay checks the actual
+source address, not client-supplied forwarding headers. The backend port is not
+exposed on LAN or Tailscale.
 
 ## State and media
 
@@ -63,18 +76,18 @@ discover it automatically. For mounted discs, ShelfRip runs it before ripping
 and saves `disc.odm.json` alongside the rip metadata. Nothing is uploaded
 automatically; upload the manifest yourself through TheDiscDB's contribution UI.
 
-Check `systemctl status shelfrip caddy cloudflare-dns-sync` and
-`journalctl -u shelfrip -u caddy -u cloudflare-dns-sync`. Confirm DNS resolves to
-Lake's Tailscale address and HTTPS is valid. DNS/certificate changes happen on
-deployment, not when opening this PR. Confirm the app reports port 8765:
+On Lake check `systemctl status shelfrip shelfrip-proxy` and
+`journalctl -u shelfrip -u shelfrip-proxy`. On Nova check `caddy` and
+`cloudflare-dns-sync`. Confirm DNS resolves to Nova and HTTPS is valid.
+DNS/certificate changes happen on deployment. Confirm the app reports port 8765:
 ShelfRip can select another port if it is occupied, while the proxy keeps a fixed
 destination. The UI's Quit action is followed by a service restart; use
 `systemctl stop shelfrip` to stop it until the next boot/start. Stopping or
 restarting the service cancels active rips.
 
 Validate discovery, a manual rip, cancellation and filing into the existing library
-before enabling automation. This change does not deploy to Lake or establish
-physical-drive validation there.
+before enabling automation. Local configuration and fixture tests do not establish
+physical-drive validation on Lake.
 
 ## Package and validation
 
@@ -126,3 +139,17 @@ THEDISCDB_SCAN_SOURCE="$(nix eval --raw .#thediscdb-scan.src.outPath)" \
 This verifies a real DVD manifest, PATH discovery and failed-scan cleanup without
 a physical drive, network uploads or video payloads. Physical-drive scanner
 validation remains a deployment check.
+
+The proxy regression test uses evaluated configuration and a real local Caddy
+process. It verifies that Lake no longer enables the HTTPS Caddy service, DNS
+points to Nova, the relay preserves Host/Origin, and non-Nova peers are rejected
+even with forged forwarding headers. Build the generated relay unit first:
+
+```sh
+nix build --impure --expr '(builtins.getFlake (toString ./.)).nixosConfigurations.lake.config.systemd.units."shelfrip-proxy.service".unit'
+nix eval --impure --json --file tests/shelfrip-proxy-config.nix > /tmp/shelfrip-proxy-topology.json
+SHELFRIP_PROXY_TOPOLOGY=/tmp/shelfrip-proxy-topology.json \
+CADDY="$(nix eval --raw .#nixosConfigurations.lake.pkgs.caddy.outPath)/bin/caddy" \
+  nix shell nixpkgs#python312 --command \
+  python -m unittest discover -s tests -p test_shelfrip_proxy.py
+```
