@@ -1,9 +1,9 @@
-{ lib, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 let
   package = pkgs.callPackage ../../packages/shelfrip { };
   address = "100.94.132.48";
-  port = 8787;
-  origin = "http://${address}:${toString port}";
+  hostname = "selfrip.flaked.org";
+  origin = "https://${hostname}";
   ripDirectory = "/mnt/storage/rips/shelfrip";
   libraryDirectory = "/mnt/storage/media/shelfrip";
   initialSettings = pkgs.writeText "shelfrip-initial-settings.json" (builtins.toJSON {
@@ -15,18 +15,10 @@ let
     tray_icon = false;
     sounds = false;
   });
-  proxyConfig = pkgs.writeText "shelfrip-Caddyfile" ''
-    {
-      admin off
-      auto_https off
-    }
-    ${origin} {
-      bind ${address}
-      reverse_proxy 127.0.0.1:8765
-    }
-  '';
 in
 {
+  imports = [ ../../modules/cloudflare-dns.nix ];
+
   nixpkgs.config.allowUnfreePredicate = pkg: lib.getName pkg == "makemkv";
 
   users.groups.shelfrip = { };
@@ -98,23 +90,40 @@ in
     };
   };
 
-  systemd.services.shelfrip-proxy = {
-    description = "ShelfRip Tailscale reverse proxy";
-    wantedBy = [ "multi-user.target" ];
+  services.caddy = {
+    enable = true;
+    openFirewall = false;
+    package = pkgs.caddy.withPlugins {
+      plugins = [ "github.com/caddy-dns/cloudflare@v0.2.4" ];
+      hash = "sha256-QSiwKqKvSxhksWBF4/MlBOpyXba5xOQ2sRwA0R7399E=";
+    };
+    virtualHosts.${hostname}.extraConfig = ''
+      bind ${address}
+      tls {
+        dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+        resolvers 1.1.1.1
+      }
+      reverse_proxy 127.0.0.1:8765
+    '';
+  };
+  services.cloudflare-dns = {
+    enable = true;
+    zone = "flaked.org";
+    ip = address;
+  };
+  sops.secrets.cloudflare_api_token = {
+    restartUnits = [ "caddy.service" "cloudflare-dns-sync.service" ];
+  };
+  systemd.services.caddy = {
     after = [ "tailscale-autoauth.service" "shelfrip.service" ];
     wants = [ "tailscale-autoauth.service" "shelfrip.service" ];
-    unitConfig.StartLimitIntervalSec = 0;
+    startLimitIntervalSec = lib.mkForce 0;
     serviceConfig = {
-      DynamicUser = true;
-      ExecStart = "${pkgs.caddy}/bin/caddy run --config ${proxyConfig} --adapter caddyfile";
-      Restart = "always";
+      EnvironmentFile = config.sops.secrets.cloudflare_api_token.path;
+      Restart = "on-failure";
       RestartSec = "5s";
-      NoNewPrivileges = true;
-      ProtectSystem = "strict";
-      ProtectHome = true;
-      PrivateTmp = true;
     };
   };
 
-  networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ port ];
+  networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 80 443 ];
 }

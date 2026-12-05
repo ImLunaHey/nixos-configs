@@ -32,7 +32,7 @@ class ShelfRipPackage(unittest.TestCase):
                 sock.bind(("127.0.0.1", 0))
                 port = sock.getsockname()[1]
             env = {**os.environ, "HOME": directory, "SHELFRIP_DATA": directory,
-                   "SHELFRIP_EXTERNAL_ORIGIN": "http://100.94.132.48:8787"}
+                   "SHELFRIP_EXTERNAL_ORIGIN": "https://selfrip.flaked.org"}
             with (root / "stdout.log").open("w+") as log:
                 process = subprocess.Popen(
                     [str(Path(os.environ["SHELFRIP_PACKAGE"]) / "bin/shelfrip"),
@@ -64,12 +64,14 @@ class ShelfRipPackage(unittest.TestCase):
                         finally:
                             connection.close()
 
-                    status, page = request("100.94.132.48:8787")
+                    status, page = request("selfrip.flaked.org")
                     self.assertEqual(status, 200)
                     self.assertIn(b"<html", page.lower())
                     self.assertEqual(request("evil.example")[0], 403)
-                    self.assertEqual(request("100.94.132.48:8787", "POST", "https://evil.example")[0], 403)
-                    self.assertEqual(request("100.94.132.48:8787", "POST", env["SHELFRIP_EXTERNAL_ORIGIN"])[0], 200)
+                    self.assertEqual(request("100.94.132.48:8787")[0], 403)
+                    self.assertEqual(request("selfrip.flaked.org", "POST", "http://selfrip.flaked.org")[0], 403)
+                    self.assertEqual(request("selfrip.flaked.org", "POST", "https://evil.example")[0], 403)
+                    self.assertEqual(request("selfrip.flaked.org", "POST", env["SHELFRIP_EXTERNAL_ORIGIN"])[0], 200)
                     # Starting with an existing config must preserve its safe defaults.
                     saved = json.loads((root / "config.json").read_text())
                     self.assertFalse(saved["auto_rip"])

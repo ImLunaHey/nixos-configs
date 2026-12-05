@@ -1,10 +1,13 @@
 # ShelfRip on Lake
 
-After deployment, open `http://100.94.132.48:8787` over Tailscale. The dedicated
-Caddy proxy binds only Lake's Tailscale address and preserves Host and Origin.
-ShelfRip listens on `127.0.0.1:8765`, with the external origin set to that exact
-Tailscale URL. No DNS or certificate setup is needed. HTTP travels inside the
-encrypted Tailscale connection. ShelfRip has no login: restrict access to trusted
+After deployment, open `https://selfrip.flaked.org` over Tailscale. Caddy binds
+only Lake's Tailscale address and preserves Host and Origin. ShelfRip listens on
+`127.0.0.1:8765`, with `SHELFRIP_EXTERNAL_ORIGIN=https://selfrip.flaked.org`.
+The shared Cloudflare DNS module creates a DNS-only A record pointing to
+`100.94.132.48`. Caddy obtains and renews HTTPS certificates through Cloudflare
+DNS challenges using the existing encrypted `cloudflare_api_token` secret.
+HTTP redirects to HTTPS; the former port 8787 endpoint is removed.
+ShelfRip has no login: restrict access to trusted
 users in the tailnet policy, since they can configure programs run by the service.
 The proxy is not exposed over LAN or NetBird.
 
@@ -43,8 +46,10 @@ For fingerprints and TheDiscDB identification, manually mount the disc read-only
 at a readable host path such as `/mnt/disc`. Mounting is not automatic. Unmounted
 discs can still rip through MakeMKV. The optional TheDiscDB scanner is not bundled.
 
-Check `systemctl status shelfrip shelfrip-proxy` and
-`journalctl -u shelfrip -u shelfrip-proxy`. Confirm the app reports port 8765:
+Check `systemctl status shelfrip caddy cloudflare-dns-sync` and
+`journalctl -u shelfrip -u caddy -u cloudflare-dns-sync`. Confirm DNS resolves to
+Lake's Tailscale address and HTTPS is valid. DNS/certificate changes happen on
+deployment, not when opening this PR. Confirm the app reports port 8765:
 ShelfRip can select another port if it is occupied, while the proxy keeps a fixed
 destination. The UI's Quit action is followed by a service restart; use
 `systemctl stop shelfrip` to stop it until the next boot/start. Stopping or
