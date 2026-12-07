@@ -93,6 +93,22 @@ physical-drive validation on Lake.
 
 ## Package and validation
 
+ShelfRip's brrr.now notifications reuse Lake's SOPS `brrr_token`. Systemd loads
+the root-owned secret as a service credential; before each start, a helper sets
+`brrr_notify_url` and enables `notifications` in the existing runtime config.
+Other settings, including disabled automatic ripping and filing, are preserved.
+The config is written atomically with mode `0600`; the token is never embedded
+in the Nix store. Token rotation requests a ShelfRip restart on deployment, so
+deploy when no rip is active. Changes to these two notification settings in the
+app are overridden at the next service start.
+
+Test the helper without real credentials or network requests:
+
+```sh
+nix shell --inputs-from . nixpkgs#python3 --command \
+  python -m unittest discover -s tests -p test_shelfrip_brrr.py
+```
+
 The source is pinned to upstream commit
 `473fabde10fa9ce32058a9d0a36abe48badb2a20`, including Linux support and the explicit
 external-origin change. Update the revision and hash in
