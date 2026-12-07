@@ -57,6 +57,8 @@ in
     restartUnits = [ "shelfrip.service" ];
   };
 
+  sops.secrets.brrr_token.restartUnits = [ "shelfrip.service" ];
+
   boot.kernelModules = [ "sg" ];
 
   # Preserve existing library owners; grant access with named and inherited ACLs.
@@ -93,10 +95,13 @@ in
       if [ ! -e /var/lib/shelfrip/config.json ]; then
         install -m 0600 ${initialSettings} /var/lib/shelfrip/config.json
       fi
+      ${pkgs.python3}/bin/python ${./configure-shelfrip-brrr.py} \
+        "$CREDENTIALS_DIRECTORY/brrr_token" /var/lib/shelfrip/config.json
     '';
     serviceConfig = {
       User = "shelfrip";
       Group = "shelfrip";
+      LoadCredential = [ "brrr_token:${config.sops.secrets.brrr_token.path}" ];
       # Default udev rules put optical block and SCSI-generic nodes in cdrom.
       # This also covers devices already connected when the service is deployed.
       SupplementaryGroups = [ "cdrom" ];
