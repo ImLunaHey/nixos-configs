@@ -94,7 +94,7 @@ physical-drive validation on Lake.
 ## Package and validation
 
 The source is pinned to upstream commit
-`c5f9c23d04a13c1d4071fc244564452fd6666fb9`, including Linux support and the explicit
+`473fabde10fa9ce32058a9d0a36abe48badb2a20`, including Linux support and the explicit
 external-origin change. Update the revision and hash in
 `packages/shelfrip/default.nix` and rebuild to upgrade. The application is immutable.
 The full upstream Python/JavaScript suite runs during the package build.
