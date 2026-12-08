@@ -2,13 +2,13 @@
 
 stdenvNoCC.mkDerivation {
   pname = "shelfrip";
-  version = "1.2.0-unstable-2026-12-07";
+  version = "1.2.0-unstable-2026-12-08";
 
   src = fetchFromGitHub {
     owner = "Shelfrip";
     repo = "ShelfRip";
-    rev = "473fabde10fa9ce32058a9d0a36abe48badb2a20";
-    sha256 = "0g0jsv9amzwqpi1lrbj0zylp6s1gia3z3f5l908n05y7vnriiabq";
+    rev = "c828fed15ee4074419d388bef895c93ecb3ac5e1";
+    sha256 = "1n19bkwbaxikx2qhmnbsa9vlncayf59a62y7n4wngdv6zcdfx2yf";
   };
 
   nativeBuildInputs = [ python3 makeWrapper ];
