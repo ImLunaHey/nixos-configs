@@ -71,6 +71,9 @@ in
     description = "Headless Wayland desktop for OBS";
     wantedBy = [ "default.target" ];
     unitConfig.ConditionUser = "obs";
+    # Sway runs config `exec` commands through `sh` found on PATH. The bare
+    # systemd service PATH has no shell, so the readiness hook otherwise fails.
+    path = [ pkgs.bash ];
     environment = {
       WLR_BACKENDS = "headless";
       WLR_RENDERER = "gles2";
