@@ -42,7 +42,8 @@ get_key_services() {
 
   [[ -f "$REPO_ROOT/machines/$machine/matrix.nix" ]]   && services+=("Matrix-Synapse")
   [[ -f "$REPO_ROOT/machines/$machine/caddy.nix" ]]    && services+=("Caddy")
-  [[ -f "$REPO_ROOT/machines/$machine/ndi.nix" ]]      && services+=("NDI capture")
+  grep -q './ndi.nix' "$REPO_ROOT/machines/$machine/default.nix" 2>/dev/null && services+=("NDI capture")
+  [[ -f "$REPO_ROOT/machines/$machine/obs.nix" ]]      && services+=("OBS Studio")
   [[ -f "$REPO_ROOT/machines/$machine/minecraft.nix" ]] && services+=("Minecraft (ATM10)")
   [[ -f "$REPO_ROOT/machines/$machine/smartd.nix" ]]   && services+=("ZFS + SMART monitoring")
   [[ -f "$REPO_ROOT/machines/$machine/t3code.nix" ]]   && services+=("T3 Code")
@@ -106,7 +107,8 @@ machine_sections() {
         containers.nix)             echo "| \`$fname\` | Docker container definitions |" ;;
         caddy.nix)                  echo "| \`$fname\` | Reverse proxy virtual hosts |" ;;
         matrix.nix)                 echo "| \`$fname\` | Matrix-Synapse homeserver + PostgreSQL |" ;;
-        ndi.nix)                    echo "| \`$fname\` | Elgato capture card to NDI sender |" ;;
+        ndi.nix)                    echo "| \`$fname\` | Optional Elgato NDI sender (not imported by Nova) |" ;;
+        obs.nix)                    echo "| \`$fname\` | Headless OBS Studio, OBS Blade control and VNC over Tailscale |" ;;
         minecraft.nix)              echo "| \`$fname\` | Minecraft server (ATM10 / NeoForge) |" ;;
         smartd.nix)                 echo "| \`$fname\` | SMART disk monitoring + notifications |" ;;
         t3code.nix)                 echo "| \`$fname\` | T3 Code server and SSD code workspace |" ;;
@@ -336,6 +338,17 @@ The \`cloudflare-dns\` module reads \`services.caddy.virtualHosts\` at build tim
 **Managed records (nova):**
 
 $(while IFS= read -r domain; do echo "- \`$domain\`"; done < <(get_caddy_vhosts nova))
+
+### Xbox streaming on Nova
+
+Nova runs OBS Studio in a persistent headless Wayland session with Intel GPU
+access. OBS Blade connects over Tailscale on port 4455; a password-protected
+VNC desktop on port 5900 handles initial setup and scene editing. OBS settings
+and generated credentials persist under \`/var/lib/obs\`. OBS starts at boot
+but does not automatically go live. The old NDI sender is no longer imported.
+
+See [Nova OBS setup](docs/nova-obs.md) for iPad pairing, credentials, capture
+and audio setup, validation, and service management.
 
 ### TCG card scans
 

@@ -46,7 +46,7 @@ nixos-configs/
 | `gateway` | `` | — | — |
 | `gilbert` | `DHCP` | Media ripping (ARM), Minecraft server, NFS storage | Minecraft (ATM10),`arm` |
 | `lake` | `DHCP` | NAS / data lake | ZFS + SMART monitoring,T3 Code,Board |
-| `nova` | `DHCP` | Media server, reverse proxy, Matrix homeserver | Matrix-Synapse,Caddy,NDI capture,Cloudflare DNS sync,`jellyfin`,`pihole`,`uptime-kuma`,`romm-db`,`romm`,`immich-server`,`immich-machine-learning`,`immich-redis`,`immich-postgres`,`watchstate`,`rustfs` |
+| `nova` | `DHCP` | Media server, reverse proxy, Matrix homeserver | Matrix-Synapse,Caddy,OBS Studio,Cloudflare DNS sync,`jellyfin`,`pihole`,`uptime-kuma`,`romm-db`,`romm`,`immich-server`,`immich-machine-learning`,`immich-redis`,`immich-postgres`,`watchstate`,`rustfs` |
 | `tower` | `DHCP` | Headless coding / local LLM host | T3 Code,Inkling 2 Mini |
 | `void` | `DHCP` | NAS with ZFS RAID storage | ZFS + SMART monitoring |
 
@@ -107,6 +107,7 @@ nixos-configs/
 | `networking.nix` | DHCP, firewall, Tailscale |
 | `samba.nix` | |
 | `services.nix` | SOPS secret declarations |
+| `shelfrip.nix` | |
 | `smartd.nix` | SMART disk monitoring + notifications |
 | `storage.nix` | Disk mounts and NFS |
 | `t3code.nix` | T3 Code server and SSD code workspace |
@@ -126,8 +127,9 @@ nixos-configs/
 | `hardware.nix` | GPU drivers and hardware acceleration |
 | `jellyfin.nix` | |
 | `matrix.nix` | Matrix-Synapse homeserver + PostgreSQL |
-| `ndi.nix` | Elgato capture card to NDI sender |
+| `ndi.nix` | Optional Elgato NDI sender (not imported by Nova) |
 | `networking.nix` | DHCP, firewall, Tailscale |
+| `obs.nix` | Headless OBS Studio, OBS Blade control and VNC over Tailscale |
 | `services.nix` | SOPS secret declarations |
 | `storage.nix` | Disk mounts and NFS |
 | `telemetry.nix` | |
@@ -301,6 +303,7 @@ The `cloudflare-dns` module reads `services.caddy.virtualHosts` at build time an
 
 **Managed records (nova):**
 
+- `shelfrip.flaked.org`
 - `matrix.flaked.org`
 - `jellyfin.flaked.org`
 - `pihole.flaked.org`
@@ -310,6 +313,17 @@ The `cloudflare-dns` module reads `services.caddy.virtualHosts` at build time an
 - `immich.flaked.org`
 - `watchstate.flaked.org`
 - `s3-console.flaked.org`
+
+### Xbox streaming on Nova
+
+Nova runs OBS Studio in a persistent headless Wayland session with Intel GPU
+access. OBS Blade connects over Tailscale on port 4455; a password-protected
+VNC desktop on port 5900 handles initial setup and scene editing. OBS settings
+and generated credentials persist under `/var/lib/obs`. OBS starts at boot
+but does not automatically go live. The old NDI sender is no longer imported.
+
+See [Nova OBS setup](docs/nova-obs.md) for iPad pairing, credentials, capture
+and audio setup, validation, and service management.
 
 ### TCG card scans
 
