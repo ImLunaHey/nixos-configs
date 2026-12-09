@@ -10,7 +10,7 @@
     ./jellyfin.nix
     ./storage.nix
     ./matrix.nix
-    ./ndi.nix
+    ./obs.nix
     ./caddy.nix
     ./backups.nix
     ./ytdl-sub.nix
