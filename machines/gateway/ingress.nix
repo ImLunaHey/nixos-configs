@@ -3,7 +3,7 @@ let
   errors = import ./error-pages.nix;
 in {
   # Refuse public onboarding until the operator allows their IP at runtime.
-  # Empty this file and reload Caddy once both initial admins are registered.
+  # Empty this file and reload Caddy once the Pocket ID administrator is registered.
   systemd.services.gateway-bootstrap = {
     before = [ "caddy.service" ];
     serviceConfig = { Type = "oneshot"; RemainAfterExit = true; };
@@ -25,16 +25,6 @@ in {
   services.caddy = {
     enable = true;
     email = "xo@wvvw.me";
-    # Caddy 2.11.7's server-wide read-idle guard overrides route timeouts.
-    # Disable it here and restore it for ordinary HTTP requests below, so
-    # authenticated, idle NetBird gRPC streams are not reset every minute.
-    globalConfig = ''
-      servers {
-        timeouts {
-          read_body_idle -1s
-        }
-      }
-    '';
     virtualHosts."flaked.org".extraConfig = ''
       ${errors.handlers}
       timeouts {
@@ -74,23 +64,6 @@ in {
         file_server
       }
     '';
-    virtualHosts."netbird.flaked.org".extraConfig = ''
-      ${errors.handlers}
-      import /var/lib/gateway-bootstrap/access.caddy
-      @ordinaryHTTP not header Content-Type application/grpc*
-      timeouts @ordinaryHTTP {
-        read_timeout 1m
-      }
-      @grpc header Content-Type application/grpc*
-      reverse_proxy @grpc h2c://127.0.0.1:8081
-      @backend path /relay* /ws-proxy/* /api/* /oauth2/*
-      reverse_proxy @backend 127.0.0.1:8081 {
-          ${errors.proxy}
-        }
-      reverse_proxy /* 127.0.0.1:8080 {
-          ${errors.proxy}
-        }
-    '';
     virtualHosts."id.flaked.org".extraConfig = ''
       ${errors.handlers}
       timeouts {
@@ -110,7 +83,7 @@ in {
       header Strict-Transport-Security "max-age=31536000"
       header X-Content-Type-Options "nosniff"
       header Referrer-Policy "same-origin"
-      reverse_proxy https://100.66.196.73:9444 {
+      reverse_proxy https://100.106.184.73:9444 {
         ${errors.proxy}
         header_up Host romm.flaked.org
         transport http {
@@ -128,7 +101,7 @@ in {
       header Strict-Transport-Security "max-age=31536000"
       header X-Content-Type-Options "nosniff"
       header Referrer-Policy "same-origin"
-      reverse_proxy https://100.66.196.73:9443 {
+      reverse_proxy https://100.106.184.73:9443 {
         ${errors.proxy}
         header_up Host jellyfin.flaked.org
         transport http {

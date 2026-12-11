@@ -16,7 +16,7 @@ nixos-configs/
 ├── templates/
 │   └── default/           # Generic starter flake for downstream users
 ├── machines/              # NixOS hosts (Linux)
-│   ├── nova/              # Media server / reverse proxy / Matrix
+│   ├── nova/              # Media server / reverse proxy
 │   ├── gilbert/           # Media ripping / Minecraft / NFS
 │   └── void/              # NAS (ZFS RAID)
 ├── darwin/                # macOS hosts (nix-darwin)
@@ -46,7 +46,7 @@ nixos-configs/
 | `gateway` | `` | — | — |
 | `gilbert` | `DHCP` | Media ripping (ARM), Minecraft server, NFS storage | Minecraft (ATM10),`arm` |
 | `lake` | `DHCP` | NAS / data lake | ZFS + SMART monitoring,T3 Code |
-| `nova` | `DHCP` | Media server, reverse proxy, Matrix homeserver | Matrix-Synapse,Caddy,OBS Studio,Cloudflare DNS sync,`jellyfin`,`pihole`,`uptime-kuma`,`romm-db`,`romm`,`immich-server`,`immich-machine-learning`,`immich-redis`,`immich-postgres`,`watchstate`,`rustfs` |
+| `nova` | `DHCP` | Media server, reverse proxy | Caddy,OBS Studio,Cloudflare DNS sync,`jellyfin`,`pihole`,`uptime-kuma`,`romm-db`,`romm`,`immich-server`,`immich-machine-learning`,`immich-redis`,`immich-postgres`,`watchstate`,`rustfs` |
 | `tower` | `DHCP` | Headless coding / local LLM host | T3 Code,Inkling 2 Mini |
 | `void` | `DHCP` | NAS with ZFS RAID storage | ZFS + SMART monitoring |
 
@@ -65,9 +65,8 @@ nixos-configs/
 | `home.nix` | |
 | `ingress.nix` | |
 | `killdeer.nix` | |
-| `netbird-client-package.nix` | |
-| `netbird.nix` | |
 | `pocket-id.nix` | |
+| `tailscale.nix` | |
 | `telemetry-module.nix` | |
 
 ### `gilbert`
@@ -94,7 +93,6 @@ nixos-configs/
 
 | File | Role |
 |------|------|
-| `anvil.nix` | |
 | `cache.nix` | |
 | `default.nix` | Imports all machine modules |
 | `display.nix` | |
@@ -102,7 +100,6 @@ nixos-configs/
 | `kache.nix` | |
 | `lancache.nix` | |
 | `monitoring.nix` | |
-| `netbird.nix` | |
 | `networking.nix` | DHCP, firewall, Tailscale |
 | `samba.nix` | |
 | `services.nix` | SOPS secret declarations |
@@ -114,7 +111,7 @@ nixos-configs/
 
 ### `nova`
 
-**IP:** `DHCP` &nbsp; **Purpose:** Media server, reverse proxy, Matrix homeserver
+**IP:** `DHCP` &nbsp; **Purpose:** Media server, reverse proxy
 
 | File | Role |
 |------|------|
@@ -125,7 +122,6 @@ nixos-configs/
 | `hardware-configuration.nix` | Generated hardware config (do not edit) |
 | `hardware.nix` | GPU drivers and hardware acceleration |
 | `jellyfin.nix` | |
-| `matrix.nix` | Matrix-Synapse homeserver + PostgreSQL |
 | `ndi.nix` | Optional Elgato NDI sender (not imported by Nova) |
 | `networking.nix` | DHCP, firewall, Tailscale |
 | `obs.nix` | Headless OBS Studio, OBS Blade control and VNC over Tailscale |
@@ -206,7 +202,7 @@ Rebuild a Mac with `darwin-rebuild switch --flake .#<host>`. See `darwin/README.
 
 ## Reusable NixOS profile
 
-The public `nixosModules.default` module is deliberately separate from Luna's machines and secrets. It provides configurable administrative-user, SSH, locale, upgrade, and mesh-VPN settings. Tailscale, NetBird, or no mesh VPN can be selected without importing `personal.nix`.
+The public `nixosModules.default` module is deliberately separate from Luna's machines and secrets. It provides configurable administrative-user, SSH, locale, upgrade, and mesh-VPN settings. Tailscale or no mesh VPN can be selected without importing `personal.nix`.
 
 Start a separate configuration with the included template:
 
@@ -234,7 +230,7 @@ Applied to hosts importing the personal configuration:
 
 ## Push deployments
 
-GitHub Actions can push over NetBird using a dedicated SSH deployment key.
+GitHub Actions can push over Tailscale using a dedicated SSH deployment key.
 See [.github/DEPLOYMENT.md](.github/DEPLOYMENT.md) for enrolment, secrets, pinned
 host keys, and the opt-in target list. No public SSH fallback is used by CI.
 
@@ -251,9 +247,8 @@ The command transfers a Git snapshot over SSH and uses the target's Nix installa
 and architecture. It builds before activating, never pulls a branch, never updates
 flake.lock, and does not reboot. It needs Git, Python 3, SSH, and SCP locally, plus
 sudo on the target. Override a destination with `--target user@hostname`.
-Private pinned inputs must be accessible to the target's build user; the old
-Pulsar input override is deliberately removed so it cannot silently deploy a newer
-Anvil revision than the reviewed lock file.
+All flake inputs are pinned public sources; rebuilding does not depend on a
+self-hosted Git service.
 
 Snapshots stay under `~/.local/state/nixos-configs/releases/`; the successful
 activation path is recorded in `~/.local/state/nixos-configs/last-deployment`.
@@ -296,7 +291,6 @@ The `cloudflare-dns` module reads `services.caddy.virtualHosts` at build time an
 **Managed records (nova):**
 
 - `shelfrip.flaked.org`
-- `matrix.flaked.org`
 - `jellyfin.flaked.org`
 - `pihole.flaked.org`
 - `status.flaked.org`

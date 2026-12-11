@@ -2,8 +2,8 @@
 
 After deploying Lake and Nova, open `https://shelfrip.flaked.org`. Nova's existing
 Caddy service terminates HTTPS alongside the other `flaked.org` applications.
-It preserves Host and Origin and forwards over NetBird to Lake's dedicated
-`100.66.200.157:8787` relay. The relay accepts only Nova (`100.66.196.73`) and
+It preserves Host and Origin and forwards over Tailscale to Lake's dedicated
+`100.94.132.48:8787` relay. The relay accepts only Nova (`100.106.184.73`) and
 forwards to ShelfRip at `127.0.0.1:8765`. The app's external origin remains
 `https://shelfrip.flaked.org`.
 
@@ -13,16 +13,13 @@ identified remotely; this setup leaves it untouched.
 
 Nova's existing Cloudflare sync updates the DNS-only A record to its Tailscale
 address (`100.106.184.73`), and its existing DNS challenge handles certificates.
-The NetBird DNS manifest maps the same hostname to Nova's NetBird address
-(`100.66.196.73`); apply it through `scripts/sync-netbird-dns.py` using the normal
-infrastructure DNS sync process for NetBird-only clients. DNS caches may retain
-the old Lake address briefly after deployment. The standard deployment order
-(Lake, then Nova) installs the backend before enabling the HTTPS route.
+Clients must be connected to Tailscale to reach Nova's private address.
+DNS caches may retain older answers until their TTL expires.
 
 ShelfRip has no login: restrict the VPN's HTTPS access to trusted users, since
 they can configure programs run by the service. Lake's relay checks the actual
 source address, not client-supplied forwarding headers. The backend port is not
-exposed on LAN or Tailscale.
+exposed on the LAN.
 
 ## State and media
 

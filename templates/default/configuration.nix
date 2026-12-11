@@ -8,7 +8,7 @@
       passwordlessSudo = true;
     };
     ssh.enable = true;
-    vpn.provider = "none"; # "tailscale" and "netbird" are also supported.
+    vpn.provider = "none"; # "tailscale" is also supported.
   };
   system.stateVersion = "26.05";
 }

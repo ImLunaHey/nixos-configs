@@ -40,7 +40,6 @@ get_key_services() {
   local machine="$1"
   local services=()
 
-  [[ -f "$REPO_ROOT/machines/$machine/matrix.nix" ]]   && services+=("Matrix-Synapse")
   [[ -f "$REPO_ROOT/machines/$machine/caddy.nix" ]]    && services+=("Caddy")
   grep -q './ndi.nix' "$REPO_ROOT/machines/$machine/default.nix" 2>/dev/null && services+=("NDI capture")
   [[ -f "$REPO_ROOT/machines/$machine/obs.nix" ]]      && services+=("OBS Studio")
@@ -60,7 +59,7 @@ get_key_services() {
 
 get_purpose() {
   case "$1" in
-    nova)    echo "Media server, reverse proxy, Matrix homeserver" ;;
+    nova)    echo "Media server, reverse proxy" ;;
     gilbert) echo "Media ripping (ARM), Minecraft server, NFS storage" ;;
     void)    echo "NAS with ZFS RAID storage" ;;
     lake)    echo "NAS / data lake" ;;
@@ -104,7 +103,6 @@ machine_sections() {
         storage.nix)                echo "| \`$fname\` | Disk mounts and NFS |" ;;
         containers.nix)             echo "| \`$fname\` | Docker container definitions |" ;;
         caddy.nix)                  echo "| \`$fname\` | Reverse proxy virtual hosts |" ;;
-        matrix.nix)                 echo "| \`$fname\` | Matrix-Synapse homeserver + PostgreSQL |" ;;
         ndi.nix)                    echo "| \`$fname\` | Optional Elgato NDI sender (not imported by Nova) |" ;;
         obs.nix)                    echo "| \`$fname\` | Headless OBS Studio, OBS Blade control and VNC over Tailscale |" ;;
         minecraft.nix)              echo "| \`$fname\` | Minecraft server (ATM10 / NeoForge) |" ;;
@@ -170,7 +168,7 @@ nixos-configs/
 ├── templates/
 │   └── default/           # Generic starter flake for downstream users
 ├── machines/              # NixOS hosts (Linux)
-│   ├── nova/              # Media server / reverse proxy / Matrix
+│   ├── nova/              # Media server / reverse proxy
 │   ├── gilbert/           # Media ripping / Minecraft / NFS
 │   └── void/              # NAS (ZFS RAID)
 ├── darwin/                # macOS hosts (nix-darwin)
@@ -239,7 +237,7 @@ Rebuild a Mac with \`darwin-rebuild switch --flake .#<host>\`. See \`darwin/READ
 
 ## Reusable NixOS profile
 
-The public \`nixosModules.default\` module is deliberately separate from Luna's machines and secrets. It provides configurable administrative-user, SSH, locale, upgrade, and mesh-VPN settings. Tailscale, NetBird, or no mesh VPN can be selected without importing \`personal.nix\`.
+The public \`nixosModules.default\` module is deliberately separate from Luna's machines and secrets. It provides configurable administrative-user, SSH, locale, upgrade, and mesh-VPN settings. Tailscale or no mesh VPN can be selected without importing \`personal.nix\`.
 
 Start a separate configuration with the included template:
 
@@ -267,7 +265,7 @@ Applied to hosts importing the personal configuration:
 
 ## Push deployments
 
-GitHub Actions can push over NetBird using a dedicated SSH deployment key.
+GitHub Actions can push over Tailscale using a dedicated SSH deployment key.
 See [.github/DEPLOYMENT.md](.github/DEPLOYMENT.md) for enrolment, secrets, pinned
 host keys, and the opt-in target list. No public SSH fallback is used by CI.
 
@@ -284,9 +282,8 @@ The command transfers a Git snapshot over SSH and uses the target's Nix installa
 and architecture. It builds before activating, never pulls a branch, never updates
 flake.lock, and does not reboot. It needs Git, Python 3, SSH, and SCP locally, plus
 sudo on the target. Override a destination with \`--target user@hostname\`.
-Private pinned inputs must be accessible to the target's build user; the old
-Pulsar input override is deliberately removed so it cannot silently deploy a newer
-Anvil revision than the reviewed lock file.
+All flake inputs are pinned public sources; rebuilding does not depend on a
+self-hosted Git service.
 
 Snapshots stay under \`~/.local/state/nixos-configs/releases/\`; the successful
 activation path is recorded in \`~/.local/state/nixos-configs/last-deployment\`.

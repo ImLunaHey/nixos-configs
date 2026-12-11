@@ -1,7 +1,6 @@
 { config, pkgs, ... }:
 let
-  privateDNS = import ../../infrastructure/netbird-dns.nix;
-  peers = (import ../../infrastructure/netbird-access.nix).peers;
+  peers = import ../../infrastructure/tailscale.nix;
   jellyfinProxy = ''
     encode zstd gzip
     # UDP/443 is not exposed by the private access policy. Clear cached QUIC
@@ -21,43 +20,27 @@ in
 
   services.caddy = {
     enable = true;
-    globalConfig = ''
-      servers {
-        trusted_proxies static 100.66.248.2/32
-        trusted_proxies_strict
-      }
-    '';
     package = pkgs.caddy.withPlugins {
       plugins = [ "github.com/caddy-dns/cloudflare@v0.2.4" ];
       hash = "sha256-QSiwKqKvSxhksWBF4/MlBOpyXba5xOQ2sRwA0R7399E=";
     };
     virtualHosts."shelfrip.flaked.org" = {
       extraConfig = ''
-        bind 100.106.184.73 ${privateDNS.novaIPv4}
+        bind ${peers.nova}
         tls {
           dns cloudflare {env.CLOUDFLARE_API_TOKEN}
           resolvers 1.1.1.1
         }
         header Alt-Svc "clear"
         # Preserve Host and Origin for ShelfRip's external-origin checks.
-        reverse_proxy ${peers.lake.ip}:8787
-      '';
-    };
-    virtualHosts."matrix.flaked.org" = {
-      extraConfig = ''
-        bind 100.106.184.73 ${privateDNS.novaIPv4}
-        tls {
-          dns cloudflare {env.CLOUDFLARE_API_TOKEN}
-          resolvers 1.1.1.1
-        }
-        reverse_proxy 127.0.0.1:8008
+        reverse_proxy ${peers.lake}:8787
       '';
     };
     virtualHosts."jellyfin.flaked.org" = {
       # One site block avoids overlapping TLS automation policies across ports.
       serverAliases = [ "jellyfin.flaked.org:9443" ];
       extraConfig = ''
-        bind 100.106.184.73 ${privateDNS.novaIPv4}
+        bind ${peers.nova}
         tls {
           dns cloudflare {env.CLOUDFLARE_API_TOKEN}
           resolvers 1.1.1.1
@@ -67,7 +50,7 @@ in
     };
     virtualHosts."pihole.flaked.org" = {
       extraConfig = ''
-        bind 100.106.184.73 ${privateDNS.novaIPv4}
+        bind ${peers.nova}
         tls {
           dns cloudflare {env.CLOUDFLARE_API_TOKEN}
           resolvers 1.1.1.1
@@ -78,7 +61,7 @@ in
     };
     virtualHosts."status.flaked.org" = {
       extraConfig = ''
-        bind 100.106.184.73 ${privateDNS.novaIPv4}
+        bind ${peers.nova}
         tls {
           dns cloudflare {env.CLOUDFLARE_API_TOKEN}
           resolvers 1.1.1.1
@@ -88,7 +71,7 @@ in
     };
     virtualHosts."s3.flaked.org" = {
       extraConfig = ''
-        bind 100.106.184.73 ${privateDNS.novaIPv4}
+        bind ${peers.nova}
         tls {
           dns cloudflare {env.CLOUDFLARE_API_TOKEN}
           resolvers 1.1.1.1
@@ -99,7 +82,7 @@ in
     virtualHosts."romm.flaked.org" = {
       serverAliases = [ "romm.flaked.org:9444" ];
       extraConfig = ''
-        bind 100.106.184.73 ${privateDNS.novaIPv4}
+        bind ${peers.nova}
         tls {
           dns cloudflare {env.CLOUDFLARE_API_TOKEN}
           resolvers 1.1.1.1
@@ -109,7 +92,7 @@ in
     };
     virtualHosts."immich.flaked.org" = {
       extraConfig = ''
-        bind 100.106.184.73 ${privateDNS.novaIPv4}
+        bind ${peers.nova}
         tls {
           dns cloudflare {env.CLOUDFLARE_API_TOKEN}
           resolvers 1.1.1.1
@@ -119,7 +102,7 @@ in
     };
     virtualHosts."watchstate.flaked.org" = {
       extraConfig = ''
-        bind 100.106.184.73 ${privateDNS.novaIPv4}
+        bind ${peers.nova}
         tls {
           dns cloudflare {env.CLOUDFLARE_API_TOKEN}
           resolvers 1.1.1.1
@@ -129,7 +112,7 @@ in
     };
     virtualHosts."s3-console.flaked.org" = {
       extraConfig = ''
-        bind 100.106.184.73 ${privateDNS.novaIPv4}
+        bind ${peers.nova}
         tls {
           dns cloudflare {env.CLOUDFLARE_API_TOKEN}
           resolvers 1.1.1.1
@@ -140,7 +123,7 @@ in
     };
   };
 
-  networking.firewall.interfaces.wt0.allowedTCPPorts = [ 80 443 9443 9444 ];
+  networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 80 443 9443 9444 ];
 
   services.cloudflare-dns.staticRecords = import ../../infrastructure/resend-dns.nix;
   services.cloudflare-dns.recordIPs."jellyfin.flaked.org" = "23.150.68.231";
@@ -148,8 +131,8 @@ in
   services.cloudflare-dns.recordIPs."flaked.org" = "23.150.68.231";
 
   systemd.services.caddy = {
-    after = [ "tailscaled.service" "tailscale-autoauth.service" "netbird.service" ];
-    wants = [ "tailscaled.service" "tailscale-autoauth.service" "netbird.service" ];
+    after = [ "tailscaled.service" "tailscale-autoauth.service" ];
+    wants = [ "tailscaled.service" "tailscale-autoauth.service" ];
     serviceConfig = {
       EnvironmentFile = config.sops.secrets.cloudflare_api_token.path;
       Restart = "on-failure";

@@ -9,7 +9,6 @@
     ./containers.nix
     ./jellyfin.nix
     ./storage.nix
-    ./matrix.nix
     ./obs.nix
     ./caddy.nix
     ./backups.nix
@@ -39,7 +38,7 @@
   services.uptime-kuma-sync.enable = true;
 
   services.homelab-agent = {
-    role = "media server / reverse proxy / matrix";
+    role = "media server / reverse proxy";
     includeUptimeKuma = true;
   };
 

@@ -13,7 +13,7 @@
       METRICS_ZFS_POOL = "storage";
       ZPOOL = "${pkgs.zfs}/bin/zpool";
       ZFS = "${pkgs.zfs}/bin/zfs";
-      DASHBOARD_PEERS = builtins.toJSON { gateway = "http://100.66.248.2:8099/api/metrics"; };
+      DASHBOARD_PEERS = builtins.toJSON { gateway = "http://gateway.tail3275e2.ts.net:8099/api/metrics"; };
     };
   };
 }

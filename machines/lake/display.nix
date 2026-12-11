@@ -82,7 +82,7 @@ let
 
   collectSensors = pkgs.writeShellApplication {
     name = "lake-display-collect";
-    runtimeInputs = with pkgs; [ coreutils gawk gnused iproute2 postgresql_18 smartmontools systemd util-linux zfs ];
+    runtimeInputs = with pkgs; [ coreutils gawk gnused iproute2 smartmontools systemd util-linux zfs ];
     text = ''
       read_temp() {
         local name="$1"
@@ -126,16 +126,9 @@ let
         capacity_text="Root used: $(df -h / | awk 'NR == 2 { print $5 }')"
       fi
 
-      anvil_state=$(systemctl is-active anvil.service 2>/dev/null || true)
-      agent_state=$(systemctl is-active anvil-agent.service 2>/dev/null || true)
-      agent_fresh=$(runuser -u anvil -- psql -d anvil -Atc \
-        "SELECT COALESCE(bool_or(last_seen_at > now() - interval '2 minutes'), false) FROM hosts WHERE name = 'lake';" \
-        2>/dev/null || echo f)
-      if [ "$anvil_state" = active ] && [ "$agent_state" = active ] && [ "$agent_fresh" = t ]; then
-        services_text="Anvil: healthy    agent: connected"
-      else
-        services_text="Anvil: ''${anvil_state:-unknown}    agent: disconnected"
-      fi
+      t3_state=$(systemctl is-active t3code.service 2>/dev/null || true)
+      shelfrip_state=$(systemctl is-active shelfrip.service 2>/dev/null || true)
+      services_text="T3 Code: $t3_state    ShelfRip: $shelfrip_state"
 
       if systemctl is-active --quiet docker-lancache.service; then
         cache_usage=$(zfs list -H -o used,quota storage/lancache 2>/dev/null | awk '{ print $1 "/" $2 }')
