@@ -68,8 +68,9 @@ sudo nixos-rebuild switch --flake .#gateway --no-write-lock-file
 
 Confirm private SSH and public media access. From Tower, verify HTTP 200 from
 `http://gateway.tail3275e2.ts.net:8099/api/metrics`. Tower uses MagicDNS and polls
-Gateway directly. The required policy additions and tests are in
-`infrastructure/telemetry-grants.json` at the repository root. Gateway's standalone
+Gateway directly. The complete policy and tests are managed through
+`infrastructure/tailnet-policy.nix` and `infrastructure/provisioning/README.md`.
+Gateway's standalone
 flake repeats Tower's source address; keep it aligned with `infrastructure/tailscale.nix`.
 Nova does not trust arbitrary tailnet peers' forwarded client-address headers;
 public requests are attributed to Gateway until a specific trusted proxy identity

@@ -7,11 +7,17 @@ and RomM names point to Gateway. No custom VPN DNS zones are required.
 
 Gateway joins as `tag:gateway` and reaches only Nova TCP 9443/9444. Tower polls
 all fleet agents directly over TCP 8099 using the MagicDNS names in `tailscale.nix`.
-Tower also needs TCP/UDP 53 to Nova, the tailnet DNS resolver. The additive policy
-fragment and access tests are in `telemetry-grants.json`; merge it into the full
-existing policy, replacing the old Lake-to-Gateway telemetry grant and its test.
+Tower also needs TCP/UDP 53 to Nova, the tailnet DNS resolver. The complete policy
+is defined in `tailnet-policy.nix`, which imports `telemetry-grants.json`.
+Use [Nix-managed provisioning](provisioning/README.md) to import, plan and apply
+it with Terranix/OpenTofu; do not apply the telemetry fragment as a full policy.
 See [Tower setup](../machines/tower/README.md) and [Gateway setup](../machines/gateway/README.md).
 CI setup and its separate tag are in [deployment instructions](../.github/DEPLOYMENT.md).
+
+Infisical runs on Lake with separate PostgreSQL/Redis data, encrypted bootstrap
+credentials and database backups. Nova serves `infisical.flaked.org` privately.
+Its projects, environments and machine identities are also defined through
+[Nix-managed provisioning](provisioning/README.md).
 
 # Jellyfin upgrade and Pocket ID
 

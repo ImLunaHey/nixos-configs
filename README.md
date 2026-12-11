@@ -78,6 +78,7 @@ nixos-configs/
 | `default.nix` | Imports all machine modules |
 | `display.nix` | |
 | `hardware-configuration.nix` | Generated hardware config (do not edit) |
+| `infisical.nix` | |
 | `kache.nix` | |
 | `lancache.nix` | |
 | `monitoring.nix` | |
@@ -230,7 +231,7 @@ Normal maintenance timers (backups, monitoring, garbage collection) remain enabl
 
 | Input | Source |
 |-------|--------|
-| `inputs` | github:ImLunaHey/fleet-monitor/v0.5.0 |
+| `inputs` | github:terranix/terranix/2.9.0 |
 
 ## Scripts
 
@@ -257,6 +258,7 @@ The `cloudflare-dns` module reads `services.caddy.virtualHosts` at build time an
 **Managed records (nova):**
 
 - `shelfrip.flaked.org`
+- `infisical.flaked.org`
 - `jellyfin.flaked.org`
 - `pihole.flaked.org`
 - `status.flaked.org`
