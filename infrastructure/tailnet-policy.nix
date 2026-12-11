@@ -31,7 +31,7 @@ in {
     { src = with peers; [ nova pulsar comet ]; dst = [ peers.lake ]; ip = [ "tcp:5000" ]; }
     # Public Gateway can reach only the dedicated media proxy listeners.
     { src = [ "tag:gateway" ]; dst = [ peers.nova ]; ip = [ "tcp:9443" "tcp:9444" ]; }
-    { src = [ peers.nova ]; dst = [ peers.lake ]; ip = [ "tcp:8787" "tcp:8086" ]; }
+    { src = [ peers.nova ]; dst = [ peers.lake ]; ip = [ "tcp:8787" ]; }
     # Shared Jellyfin uses its authenticated TLS proxy, never the raw backend.
     { src = [ rachel ]; dst = [ peers.nova ]; ip = [ "tcp:9443" ]; }
   ];
@@ -57,8 +57,8 @@ in {
     }
     {
       src = peers.nova;
-      accept = [ "${peers.lake}:8787" "${peers.lake}:8086" "${peers.lake}:5000" ];
-      deny = [ "${peers.lake}:22" "${peers.lake}:5432" "${peers.lake}:6379" "${peers.lake}:8443" "${peers.comet}:22" ];
+      accept = [ "${peers.lake}:8787" "${peers.lake}:5000" ];
+      deny = [ "${peers.lake}:8086" "${peers.lake}:22" "${peers.lake}:5432" "${peers.lake}:6379" "${peers.lake}:8443" "${peers.comet}:22" ];
     }
     {
       src = peers.lake;

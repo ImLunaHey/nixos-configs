@@ -36,17 +36,6 @@ in
         reverse_proxy ${peers.lake}:8787
       '';
     };
-    virtualHosts."infisical.flaked.org" = {
-      extraConfig = ''
-        bind ${peers.nova}
-        tls {
-          dns cloudflare {env.CLOUDFLARE_API_TOKEN}
-          resolvers 1.1.1.1
-        }
-        header Alt-Svc "clear"
-        reverse_proxy ${peers.lake}:8086
-      '';
-    };
     virtualHosts."jellyfin.flaked.org" = {
       # One site block avoids overlapping TLS automation policies across ports.
       serverAliases = [ "jellyfin.flaked.org:9443" ];

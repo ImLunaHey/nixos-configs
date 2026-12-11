@@ -18,11 +18,6 @@ it with Terranix/OpenTofu; do not apply the telemetry fragment as a full policy.
 See [Tower setup](../machines/tower/README.md) and [Gateway setup](../machines/gateway/README.md).
 CI setup and its separate tag are in [deployment instructions](../.github/DEPLOYMENT.md).
 
-Infisical runs on Lake with separate PostgreSQL/Redis data, encrypted bootstrap
-credentials and database backups. Nova serves `infisical.flaked.org` privately.
-Its projects, environments and machine identities are also defined through
-[Nix-managed provisioning](provisioning/README.md).
-
 # Jellyfin upgrade and Pocket ID
 
 Nova pins Jellyfin **12.4** by container digest in `machines/nova/jellyfin.nix`.

@@ -78,7 +78,6 @@ nixos-configs/
 | `default.nix` | Imports all machine modules |
 | `display.nix` | |
 | `hardware-configuration.nix` | Generated hardware config (do not edit) |
-| `infisical.nix` | |
 | `kache.nix` | |
 | `lancache.nix` | |
 | `monitoring.nix` | |
@@ -258,7 +257,6 @@ The `cloudflare-dns` module reads `services.caddy.virtualHosts` at build time an
 **Managed records (nova):**
 
 - `shelfrip.flaked.org`
-- `infisical.flaked.org`
 - `jellyfin.flaked.org`
 - `pihole.flaked.org`
 - `status.flaked.org`

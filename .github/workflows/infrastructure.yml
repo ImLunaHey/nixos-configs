@@ -4,9 +4,6 @@ on:
     paths:
       - 'flake.*'
       - 'infrastructure/**'
-      - 'machines/lake/infisical.nix'
-      - 'machines/lake/default.nix'
-      - 'machines/nova/caddy.nix'
       - 'tests/infrastructure.nix'
       - 'tests/tailnet-policy.py'
       - '.github/workflows/infrastructure.yml'
@@ -24,11 +21,10 @@ jobs:
         with:
           persist-credentials: false
       - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31
-      - name: Check service isolation, secret handling and tailnet access
+      - name: Check tailnet access boundaries
         run: nix build --no-link .#checks.x86_64-linux.infrastructure
-      - name: Validate pinned provider schemas
+      - name: Validate pinned provider schema
         run: |
           nix run .#infra-tailscale -- validate
-          nix run .#infra-infisical -- validate
       # Live plans require credentials and run separately from untrusted PR code.
       # No apply or production credentials are available in this workflow.

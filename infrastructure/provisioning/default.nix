@@ -1,7 +1,7 @@
 { pkgs, terranix }:
 let
   inherit (pkgs) lib;
-  stacks = [ "tailscale" "infisical" ];
+  stacks = [ "tailscale" ];
   configs = lib.genAttrs stacks (name: terranix.lib.terranixConfiguration {
     inherit pkgs;
     modules = [ (./. + "/${name}.nix") ];
@@ -34,7 +34,6 @@ in {
   packages = {
     tailscale-policy = (pkgs.formats.json { }).generate "tailnet-policy.json" (import ../tailnet-policy.nix);
     tailscale-config = configs.tailscale;
-    infisical-config = configs.infisical;
   } // lib.mapAttrs' (name: value: lib.nameValuePair "infra-${name}" value) commands;
   apps = lib.mapAttrs' (name: value: lib.nameValuePair "infra-${name}" {
     type = "app";

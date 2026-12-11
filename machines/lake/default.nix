@@ -2,7 +2,6 @@
 {
   imports = [
     ./hardware-configuration.nix
-    ./infisical.nix
     ./cache.nix
     ./kache.nix
     ./lancache.nix
