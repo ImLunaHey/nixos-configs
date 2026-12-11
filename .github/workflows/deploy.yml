@@ -32,10 +32,14 @@ jobs:
           oauth-client-id: ${{ secrets.TAILSCALE_DEPLOY_CLIENT_ID }}
           oauth-secret: ${{ secrets.TAILSCALE_DEPLOY_CLIENT_SECRET }}
           tags: tag:github-deploy
-          args: --accept-dns=false --accept-routes=false
+          args: --accept-dns=false
           version: 1.104.5
           hostname: github-deploy-${{ github.run_id }}-${{ github.run_attempt }}
+      # The action supplies --accept-routes; repeating it in args is rejected.
+      - name: Disable advertised subnet routes before loading SSH credentials
+        run: sudo tailscale set --accept-routes=false
       - name: Configure deployment SSH identity
+        id: ssh
         env:
           DEPLOY_KEY: ${{ secrets.DEPLOY_SSH_PRIVATE_KEY }}
           KNOWN_HOSTS: ${{ secrets.DEPLOY_SSH_KNOWN_HOSTS }}
@@ -70,7 +74,8 @@ jobs:
                               '--target', target['target'], '--revision', os.environ['GITHUB_SHA']], check=True)
           PY
       - name: Fetch encrypted state recovery snapshot
-        if: always()
+        id: recovery
+        if: always() && steps.ssh.outcome == 'success'
         run: |
           ssh -T luna@100.94.132.48 sudo -n cat \
             /var/lib/nixos-configs/provisioning/tailscale/backups/latest.tar.age \
@@ -78,7 +83,7 @@ jobs:
           test -s "$RUNNER_TEMP/tailscale-state.tar.age.tmp"
           mv "$RUNNER_TEMP/tailscale-state.tar.age.tmp" "$RUNNER_TEMP/tailscale-state.tar.age"
       - name: Store encrypted recovery snapshot off-host
-        if: always()
+        if: always() && steps.recovery.outcome == 'success'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: tailscale-state-${{ github.run_id }}-${{ github.run_attempt }}
