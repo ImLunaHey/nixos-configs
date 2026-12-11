@@ -15,7 +15,10 @@
     user = {
       name = "luna";
       passwordlessSudo = true;
-      authorizedKeyFiles = [ ../../machines/gateway/admin.pub ];
+      authorizedKeyFiles = [
+        ../../machines/gateway/admin.pub
+        ../../machines/gateway/deploy.pub
+      ];
     };
     ssh.enable = true;
     vpn.provider = "tailscale";

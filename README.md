@@ -88,6 +88,7 @@ nixos-configs/
 | `smartd.nix` | SMART disk monitoring + notifications |
 | `storage.nix` | Disk mounts and NFS |
 | `t3code.nix` | T3 Code server and SSD code workspace |
+| `tailnet-policy.nix` | |
 | `telemetry.nix` | |
 
 ### `nova`
@@ -230,7 +231,7 @@ Normal maintenance timers (backups, monitoring, garbage collection) remain enabl
 
 | Input | Source |
 |-------|--------|
-| `inputs` | github:ImLunaHey/fleet-monitor/v0.5.0 |
+| `inputs` | github:terranix/terranix/2.9.0 |
 
 ## Scripts
 

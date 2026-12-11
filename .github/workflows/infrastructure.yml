@@ -1,0 +1,40 @@
+name: Infrastructure configuration
+on:
+  pull_request:
+    paths:
+      - 'flake.*'
+      - 'infrastructure/**'
+      - 'tests/infrastructure.nix'
+      - 'tests/tailnet-policy.py'
+      - 'tests/test_deployment_target.py'
+      - 'scripts/check-deployment-target.py'
+      - 'scripts/deploy.py'
+      - 'machines/lake/tailnet-policy.nix'
+      - 'machines/lake/default.nix'
+      - 'secrets/tailscale-policy.json'
+      - 'machines/tower/default.nix'
+      - '.github/workflows/deploy.yml'
+      - '.github/workflows/infrastructure.yml'
+permissions:
+  contents: read
+concurrency:
+  group: infrastructure-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31
+      - name: Check deployment target validation
+        run: python3 -m unittest discover -s tests -p test_deployment_target.py
+      - name: Check tailnet access boundaries
+        run: nix build --no-link .#checks.x86_64-linux.infrastructure
+      - name: Validate pinned provider schema
+        run: |
+          nix run .#infra-tailscale -- validate
+      # Live plans require credentials and run separately from untrusted PR code.
+      # No apply or production credentials are available in this workflow.

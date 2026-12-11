@@ -1,6 +1,10 @@
 {
   description = "Luna's Nix configurations (NixOS servers + macOS/nix-darwin)";
   inputs = {
+    terranix = {
+      url = "github:terranix/terranix/2.9.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     fleet-monitor = {
       url = "github:ImLunaHey/fleet-monitor/v0.5.0";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -49,12 +53,24 @@
   outputs = inputs@{ self, nixpkgs, nixpkgs-t3code, nixpkgs-darwin, sops-nix, disko, nix-darwin, home-manager, cache-domains, ... }: {
     packages = nixpkgs.lib.genAttrs [ "x86_64-linux" "aarch64-darwin" ] (system:
       let pkgs = nixpkgs.legacyPackages.${system};
-      in nixpkgs.lib.optionalAttrs (system == "x86_64-linux") {
+          provisioning = import ./infrastructure/provisioning { inherit pkgs; terranix = inputs.terranix; };
+      in provisioning.packages // nixpkgs.lib.optionalAttrs (system == "x86_64-linux") {
         shelfrip = pkgs.callPackage ./packages/shelfrip { };
         thediscdb-scan = pkgs.callPackage ./packages/thediscdb-scan {
           inherit (inputs.nixpkgs-discscan.legacyPackages.${system}) dotnet-sdk_11 dotnet-runtime_11;
         };
       });
+
+    apps = nixpkgs.lib.genAttrs [ "x86_64-linux" "aarch64-darwin" ] (system:
+      (import ./infrastructure/provisioning {
+        pkgs = nixpkgs.legacyPackages.${system};
+        terranix = inputs.terranix;
+      }).apps);
+
+    checks.x86_64-linux.infrastructure = import ./tests/infrastructure.nix {
+      inherit self;
+      pkgs = nixpkgs.legacyPackages.x86_64-linux;
+    };
 
     nixosModules = {
       default = ./profiles/base.nix;

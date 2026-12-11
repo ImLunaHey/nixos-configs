@@ -1,0 +1,3 @@
+# Luna and Lake can recover the encrypted OpenTofu state snapshots.
+age1amshxsjls4ma6u76mhd632228r4kz7kykmh72nvv4m590u8h8sdswe42l6
+age1jjwjcvzuk5dy25esxk4vcxmyqm3watmze7cndkpdvag28lydzd7s2kwjgx

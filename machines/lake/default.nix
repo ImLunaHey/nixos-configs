@@ -1,6 +1,7 @@
 { ... }:
 {
   imports = [
+    ./tailnet-policy.nix
     ./hardware-configuration.nix
     ./cache.nix
     ./kache.nix

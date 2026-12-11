@@ -112,9 +112,8 @@ the source allowlists and tailnet policy; these addresses are not DHCP leases.
 
 Tower enables Tailscale DNS declaratively. The tailnet uses Nova as its global
 resolver, so Tower needs **both** the telemetry and DNS grants in
-`infrastructure/telemetry-grants.json`. Merge that fragment into the existing
-tailnet policy and run its tests before deploying; it is not a replacement policy.
-Remove the obsolete Lake-to-Gateway TCP 8099 grant and its test when migrating.
+`infrastructure/telemetry-grants.json`. The full Nix policy imports that fragment;
+use `infrastructure/provisioning/README.md` to import and plan it with OpenTofu.
 The fragment also tests that Tower cannot reach unrelated server ports.
 
 The UI shows NVIDIA dedicated VRAM, AMD reserved UMA, and Apple shared-memory
