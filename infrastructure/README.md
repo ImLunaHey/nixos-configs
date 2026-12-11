@@ -5,9 +5,12 @@ Lake and Nova's persistent IPv4 addresses. Nova's Cloudflare DNS sync publishes
 private service names to Nova's Tailscale address; the public home, Jellyfin,
 and RomM names point to Gateway. No custom VPN DNS zones are required.
 
-Gateway joins as `tag:gateway` and reaches only Nova TCP 9443/9444. Lake reads
-Gateway telemetry over TCP 8099 using `gateway.tail3275e2.ts.net`. These flows
-need explicit tailnet grants; see [Gateway setup](../machines/gateway/README.md).
+Gateway joins as `tag:gateway` and reaches only Nova TCP 9443/9444. Tower polls
+all fleet agents directly over TCP 8099 using the MagicDNS names in `tailscale.nix`.
+Tower also needs TCP/UDP 53 to Nova, the tailnet DNS resolver. The additive policy
+fragment and access tests are in `telemetry-grants.json`; merge it into the full
+existing policy, replacing the old Lake-to-Gateway telemetry grant and its test.
+See [Tower setup](../machines/tower/README.md) and [Gateway setup](../machines/gateway/README.md).
 CI setup and its separate tag are in [deployment instructions](../.github/DEPLOYMENT.md).
 
 # Jellyfin upgrade and Pocket ID
