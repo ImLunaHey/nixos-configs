@@ -8,7 +8,7 @@ let
   lumenT3CodeInstallationId = "169973417";
   t3code = t3codePkgs.callPackage ../../packages/t3code { };
   pnpm_12 = t3codePkgs.callPackage ../../packages/pnpm-12 { };
-  codexWithSystemCrypto = t3codePkgs.callPackage ../../packages/codex { };
+  codex = t3codePkgs.callPackage ../../packages/codex { };
   lumenT3CodeToken = pkgs.writeShellApplication {
     name = "lumen-t3code-token";
     runtimeInputs = with pkgs; [ coreutils curl jq openssl ];
@@ -95,7 +95,7 @@ let
     cargo
     clippy
     cmake
-    codexWithSystemCrypto
+    codex
     gcc
     gh
     gnumake

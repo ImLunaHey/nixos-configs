@@ -1,14 +1,41 @@
-{ codex, aws-lc, zstd, oniguruma, sqlite, runCommand, lib }:
+{ lib, stdenvNoCC, fetchurl, versionCheckHook }:
 
-# aws-lc-sys must not mistake the separate OpenSSL dependency for AWS-LC.
-codex.overrideAttrs (old: {
-  buildInputs = (old.buildInputs or []) ++ [ aws-lc zstd oniguruma sqlite ];
-  env = (old.env or {}) // {
-    AWS_LC_SYS_SYSTEM_DIR = runCommand "aws-lc-system" {} ''
-      mkdir -p "$out"
-      ln -s ${lib.getDev aws-lc}/include/aws-lc "$out/include"
-      ln -s ${lib.getLib aws-lc}/lib "$out/lib"
-      ln -s ${lib.getDev aws-lc}/share "$out/share"
-    '';
+stdenvNoCC.mkDerivation (finalAttrs: {
+  pname = "codex";
+  version = "0.177.1";
+
+  # Keep Codex independently pinned so model support does not wait for nixpkgs.
+  # Use the complete upstream bundle, including code-mode, exec-server, rg,
+  # bubblewrap and voice resources, rather than the standalone CLI archive.
+  src = fetchurl {
+    url = "https://github.com/openai/codex/releases/download/rust-v${finalAttrs.version}/codex-package-x86_64-unknown-linux-musl.tar.gz";
+    hash = "sha256-rd3aVOSGpB44twB3HUuw2hodUcx3orV9vQ6/sI8Gq/M=";
+  };
+
+  sourceRoot = ".";
+  dontConfigure = true;
+  dontBuild = true;
+  # Preserve upstream executables and their package-relative resource layout.
+  dontStrip = true;
+  dontPatchELF = true;
+
+  installPhase = ''
+    runHook preInstall
+    mkdir -p "$out"
+    cp -R bin codex-package.json codex-path codex-resources "$out/"
+    runHook postInstall
+  '';
+
+  nativeInstallCheckInputs = [ versionCheckHook ];
+  doInstallCheck = true;
+
+  meta = {
+    description = "OpenAI coding agent CLI (official prebuilt release)";
+    homepage = "https://github.com/openai/codex";
+    changelog = "https://github.com/openai/codex/releases/tag/rust-v${finalAttrs.version}";
+    license = lib.licenses.asl20;
+    mainProgram = "codex";
+    platforms = [ "x86_64-linux" ];
+    sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
   };
 })
