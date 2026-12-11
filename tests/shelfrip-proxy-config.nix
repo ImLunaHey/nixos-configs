@@ -2,7 +2,7 @@ let
   flake = builtins.getFlake (toString ../.);
   lake = flake.nixosConfigurations.lake.config;
   nova = flake.nixosConfigurations.nova.config;
-  peers = (import ../infrastructure/netbird-access.nix).peers;
+  peers = import ../infrastructure/tailscale.nix;
   start = lake.systemd.services.shelfrip-proxy.serviceConfig.ExecStart;
 in {
   lakeCaddyEnabled = lake.services.caddy.enable;
@@ -11,7 +11,6 @@ in {
   relayConfig = builtins.head (builtins.match ".* --config ([^ ]+) --adapter.*" start);
   novaVhost = nova.services.caddy.virtualHosts."shelfrip.flaked.org".extraConfig;
   cloudflareAddress = nova.services.cloudflare-dns.ip;
-  privateDNS = (import ../infrastructure/netbird-dns.nix).services;
-  lakeAddress = peers.lake.ip;
-  novaAddress = peers.nova.ip;
+  lakeAddress = peers.lake;
+  novaAddress = peers.nova;
 }

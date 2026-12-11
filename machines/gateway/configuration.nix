@@ -1,13 +1,13 @@
 { pkgs, ... }:
 {
-  imports = [ ./hardware-configuration.nix ./killdeer.nix ./netbird.nix ./pocket-id.nix ./ingress.nix ./home.nix ./telemetry-module.nix ];
+  imports = [ ./hardware-configuration.nix ./killdeer.nix ./tailscale.nix ./pocket-id.nix ./ingress.nix ./home.nix ./telemetry-module.nix ];
 
   services.fleetTelemetry = {
     enable = true;
-    bind = "100.66.248.2";
+    bind = "0.0.0.0";
     interface = "enp1s0";
-    firewallInterface = "wt0";
-    client = "100.66.200.157";
+    firewallInterface = "tailscale0";
+    client = "100.94.132.48";
   };
 
   virtualisation.oci-containers.backend = "docker";
@@ -16,7 +16,7 @@
   networking.hostName = "gateway";
   networking.firewall.enable = true;
   networking.firewall.allowedTCPPorts = [ 22 ];
-  # Keep long-distance HTTPS and NetBird relay streams usable under packet loss.
+  # Keep long-distance HTTPS streams usable under packet loss.
   boot.kernelModules = [ "tcp_bbr" ];
   boot.kernel.sysctl."net.ipv4.tcp_congestion_control" = "bbr";
   time.timeZone = "Europe/London";

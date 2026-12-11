@@ -99,9 +99,8 @@ clients; TCP 8099 is opened only on `enp7s0`. Reserve Tower’s DHCP address so
 the link remains valid. No WAN forwarding is configured. Lake/Nova bind their LAN addresses
 and retain source-specific firewall rules allowing Tower; Macs use the source
 allowlist in the agent. Addresses must remain stable. There is no separate API
-key. Gateway binds its NetBird address and accepts Lake, but its Lake-to-Gateway
-TCP 8099 mesh policy remains pending at the user's request. Gilbert and Void
-are configured but still unreachable and have not received this deployment.
+key. Gateway accepts Lake over Tailscale on TCP 8099, which needs the explicit
+tailnet grant documented in `machines/gateway/README.md`.
 
 The UI shows NVIDIA dedicated VRAM, AMD reserved UMA, and Apple shared-memory
 usage separately. Intel i915 utilization works with CAP_PERFMON; shared-memory
@@ -125,7 +124,7 @@ when running that installer. The declarative NixOS and Darwin agents use
 does not update the Macs' standalone LaunchAgents.
 Before adopting the nix-darwin-managed agent, remove the standalone plist to
 avoid duplicate labels. The nix-darwin module was evaluated independently;
-full host adoption still depends on the existing private Anvil input.
+all flake inputs now use pinned public sources.
 
 `cage-tty1.service` runs Chromium as `fleet-monitor-kiosk`. Software rendering
 preserves GPU memory for inference. The screen stays awake and restarts if

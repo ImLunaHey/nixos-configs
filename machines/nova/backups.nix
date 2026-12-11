@@ -8,11 +8,6 @@
     onCalendar = "02:00";
     paths = [ "/var/lib" "/var/backups" ];
     preBackupScript = ''
-      # Dump PostgreSQL (Matrix Synapse) — raw data files are unsafe to copy live
-      mkdir -p /var/backups/postgresql
-      ${pkgs.sudo}/bin/sudo -u postgres ${pkgs.postgresql}/bin/pg_dumpall \
-        > /var/backups/postgresql/dump.sql
-
       # Dump MariaDB (ROMM) — raw InnoDB files are unsafe to copy live
       dump_dir=/var/backups/mariadb
       ${pkgs.coreutils}/bin/mkdir -p "$dump_dir"

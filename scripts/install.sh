@@ -143,19 +143,12 @@ if [[ -f "$FLAKE_DIR/machines/$MACHINE/backups.nix" ]]; then
       ssh "${SSH_OPTS[@]}" luna@"$MACHINE" \
         "sudo rustic -r $RUSTIC_REPO --password-file $RUSTIC_PASSWORD_FILE restore latest /"
 
-      # nova: restore PostgreSQL and MariaDB from the pre-backup dumps
+      # Nova: restore RomM from its logical dump.
       if [[ "$MACHINE" == "nova" ]]; then
-        echo "Restoring PostgreSQL (Matrix Synapse)..."
-        ssh "${SSH_OPTS[@]}" luna@"$MACHINE" "
-          sudo systemctl stop matrix-synapse
-          sudo -u postgres psql -f /var/backups/postgresql/dump.sql
-          sudo systemctl start matrix-synapse
-        "
-
         echo "Restoring MariaDB (ROMM)..."
         ssh "${SSH_OPTS[@]}" luna@"$MACHINE" "
           sudo docker exec -i romm-db \
-            sh -c 'mariadb -u root -p\"\$MARIADB_ROOT_PASSWORD\" --all-databases' \
+            sh -c 'mariadb -u root -p\"\$MARIADB_ROOT_PASSWORD\"' \
             < /var/backups/mariadb/dump.sql
         "
       fi

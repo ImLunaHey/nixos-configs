@@ -1,7 +1,7 @@
 { config, lib, pkgs, thediscdbScan, ... }:
 let
   package = pkgs.callPackage ../../packages/shelfrip { };
-  peers = (import ../../infrastructure/netbird-access.nix).peers;
+  peers = import ../../infrastructure/tailscale.nix;
   hostname = "shelfrip.flaked.org";
   origin = "https://${hostname}";
   ripDirectory = "/mnt/storage/rips/shelfrip";
@@ -30,8 +30,8 @@ let
       auto_https off
     }
     http://:8787 {
-      bind ${peers.lake.ip}
-      @denied not remote_ip ${peers.nova.ip}
+      bind ${peers.lake}
+      @denied not remote_ip ${peers.nova}
       respond @denied "Forbidden" 403
       reverse_proxy 127.0.0.1:8765
     }
@@ -128,8 +128,8 @@ in
   systemd.services.shelfrip-proxy = {
     description = "ShelfRip backend proxy for Nova";
     wantedBy = [ "multi-user.target" ];
-    after = [ "netbird.service" "shelfrip.service" ];
-    wants = [ "netbird.service" "shelfrip.service" ];
+    after = [ "tailscaled.service" "tailscale-autoauth.service" "shelfrip.service" ];
+    wants = [ "tailscaled.service" "tailscale-autoauth.service" "shelfrip.service" ];
     unitConfig.StartLimitIntervalSec = 0;
     serviceConfig = {
       DynamicUser = true;
@@ -143,5 +143,5 @@ in
     };
   };
 
-  networking.firewall.interfaces.wt0.allowedTCPPorts = [ 8787 ];
+  networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 8787 ];
 }

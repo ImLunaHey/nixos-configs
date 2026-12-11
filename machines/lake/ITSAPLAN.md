@@ -15,7 +15,6 @@ snapshots and pruning stop. The former Compose definition and encrypted
 recipient keys if recovery is needed, including access to `APP_ENCRYPTION_KEY`.
 
 After deploying both hosts, explicitly remove the stale Cloudflare A record
-and the owned NetBird DNS zone for `itsaplan.flaked.org`. The Cloudflare sync
-only upserts records, and `scripts/sync-netbird-dns.py` reports stale owned
-zones without deleting them. Remove the retired endpoint from MCP clients too.
+for `itsaplan.flaked.org`. The Cloudflare sync only upserts records and does not
+delete retired names. Remove the retired endpoint from MCP clients too.
 These external changes are not performed by this configuration change.

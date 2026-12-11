@@ -2,14 +2,12 @@
 {
   imports = [
     ./hardware-configuration.nix
-    ./anvil.nix
     ./cache.nix
     ./kache.nix
     ./lancache.nix
     ./monitoring.nix
     ./telemetry.nix
     ./display.nix
-    ./netbird.nix
     ./networking.nix
     ./samba.nix
     ./shelfrip.nix

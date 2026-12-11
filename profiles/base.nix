@@ -30,7 +30,7 @@ in
     ssh.enable = lib.mkEnableOption "key-only OpenSSH access";
 
     vpn.provider = lib.mkOption {
-      type = lib.types.enum [ "none" "tailscale" "netbird" ];
+      type = lib.types.enum [ "none" "tailscale" ];
       default = "none";
       description = "Mesh VPN client to enable.";
     };
@@ -103,11 +103,6 @@ in
     (lib.mkIf (cfg.vpn.provider == "tailscale") {
       services.tailscale = { enable = true; useRoutingFeatures = "client"; };
       networking.firewall.interfaces.tailscale0.allowedTCPPorts = lib.mkIf cfg.ssh.enable [ 22 ];
-    })
-
-    (lib.mkIf (cfg.vpn.provider == "netbird") {
-      services.netbird.enable = true;
-      networking.firewall.interfaces.wt0.allowedTCPPorts = lib.mkIf cfg.ssh.enable [ 22 ];
     })
 
     (lib.mkIf cfg.autoUpgrade.enable {

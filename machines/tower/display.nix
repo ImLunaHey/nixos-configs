@@ -24,7 +24,7 @@
       "2".slot = 6;
       "1".slot = 7;
     };
-    hostOrder = [ "tower" "lake" "nova" "gateway" "pulsar" "comet" "gilbert" "void" ];
+    hostOrder = [ "tower" "lake" "nova" "gateway" "pulsar" "comet" ];
     compactHosts = [ "gateway" ];
     alertHosts = [ "tower" "lake" "nova" "pulsar" "comet" ];
     llamaUrl = "http://127.0.0.1:8080";
@@ -44,8 +44,6 @@
       gateway = "http://10.0.0.46:8099/api/peers/gateway";
       pulsar = "http://10.0.0.107:8099/api/metrics";
       comet = "http://10.0.0.127:8099/api/metrics";
-      gilbert = "http://100.115.201.122:8099/api/metrics";
-      void = "http://100.94.41.124:8099/api/metrics";
     };
     healthChecks = { Inkling = "http://127.0.0.1:8080/health"; "T3 Code" = "http://127.0.0.1:3773/"; };
     kiosk = { enable = true; environment.WLR_DRM_DEVICES = "/dev/dri/tower-display"; };

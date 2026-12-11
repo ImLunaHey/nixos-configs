@@ -27,8 +27,8 @@ class ShelfRipProxy(unittest.TestCase):
         self.assertIn(f'reverse_proxy {config["lakeAddress"]}:8787', config["novaVhost"])
         self.assertIn("dns cloudflare", config["novaVhost"])
         self.assertEqual(config["cloudflareAddress"], "100.106.184.73")
-        dns = next(item for item in config["privateDNS"] if item["domain"] == "shelfrip.flaked.org")
-        self.assertEqual(dns["address"], config["novaAddress"])
+        self.assertEqual(config["cloudflareAddress"], config["novaAddress"])
+        self.assertIn(f'bind {config["novaAddress"]}', config["novaVhost"])
         self.assertNotIn("header_up", config["novaVhost"])
 
         class Backend(BaseHTTPRequestHandler):
