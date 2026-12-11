@@ -400,7 +400,9 @@ Each machine decrypts secrets via its host SSH key (\`/etc/ssh/ssh_host_ed25519_
 ./scripts/install-hooks.sh
 \`\`\`
 
-This configures git to use \`.githooks/\`, which regenerates the README before every commit.
+This configures git to use \`.githooks/\`, which regenerates the README and validates
+Conventional Commit messages. Python 3 is required. PR titles and every PR commit
+must follow the same policy; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ### Adding a New Host
 
