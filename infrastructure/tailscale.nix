@@ -4,6 +4,8 @@
   lake = "100.94.132.48";
   nova = "100.106.184.73";
   tower = "100.75.169.97";
+  pulsar = "100.117.220.119";
+  comet = "100.120.5.114";
 
   # MagicDNS names are independent of each device's current LAN address.
   telemetryNames = {

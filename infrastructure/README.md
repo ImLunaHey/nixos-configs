@@ -9,6 +9,10 @@ Gateway joins as `tag:gateway` and reaches only Nova TCP 9443/9444. Tower polls
 all fleet agents directly over TCP 8099 using the MagicDNS names in `tailscale.nix`.
 Tower also needs TCP/UDP 53 to Nova, the tailnet DNS resolver. The complete policy
 is defined in `tailnet-policy.nix`, which imports `telemetry-grants.json`.
+It denies unlisted connections: administrative services and existing preview ports
+are limited to Luna, guests receive only DNS/Jellyfin access, and server-to-server
+traffic has explicit ports. Public Funnel capability is removed; see the cutover
+steps below to preserve Lake's port 8443 preview as private Serve.
 Use [Nix-managed provisioning](provisioning/README.md) to import, plan and apply
 it with Terranix/OpenTofu; do not apply the telemetry fragment as a full policy.
 See [Tower setup](../machines/tower/README.md) and [Gateway setup](../machines/gateway/README.md).

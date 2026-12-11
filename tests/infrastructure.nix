@@ -27,5 +27,6 @@ assert builtins.all (membership: membership.roles == [{ role_slug = "viewer"; }]
 assert !(builtins.hasAttr "infisical_secret" config.resource);
 assert !(builtins.hasAttr "infisical_identity_universal_auth_client_secret" config.resource);
 pkgs.runCommand "infrastructure-invariants" { } ''
+  ${pkgs.python3}/bin/python3 ${./tailnet-policy.py} ${self.packages.x86_64-linux.tailscale-policy}
   touch "$out"
 ''
