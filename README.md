@@ -152,7 +152,10 @@ NixOS manages startup. T3 Code uses the official Linux release archive, pinned
 by checksum in `packages/t3code`; change the version and archive hash there to
 upgrade it. Lake exposes pnpm as its JavaScript package manager.
 It also provides Codex, GitHub CLI, and a Rust development toolchain to SSH and
-T3 Code sessions. These tools use the separate `nixpkgs-t3code` flake input.
+T3 Code sessions. Codex is pinned independently in `packages/codex` using
+OpenAI's complete prebuilt Linux release bundle. Update its version and archive
+hash there; no Rust compilation is needed. Lake and Tower share this package.
+The remaining development tools use the separate `nixpkgs-t3code` flake input.
 See [upstream remote access](https://github.com/pingdotgg/t3code/blob/v0.0.40/docs/user/remote-access.md)
 for pairing and device access management.
 
