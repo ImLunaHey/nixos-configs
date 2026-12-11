@@ -1,4 +1,7 @@
 { pkgs, ... }:
+let
+  peers = import ../../infrastructure/tailscale.nix;
+in
 {
   imports = [ ../gateway/telemetry-module.nix ];
   services.fleetTelemetry = {
@@ -13,7 +16,7 @@
       METRICS_ZFS_POOL = "storage";
       ZPOOL = "${pkgs.zfs}/bin/zpool";
       ZFS = "${pkgs.zfs}/bin/zfs";
-      DASHBOARD_PEERS = builtins.toJSON { gateway = "http://gateway.tail3275e2.ts.net:8099/api/metrics"; };
+      DASHBOARD_PEERS = builtins.toJSON { gateway = "http://${peers.gateway}:8099/api/metrics"; };
     };
   };
 }

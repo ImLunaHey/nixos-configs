@@ -7,6 +7,7 @@ upstreams and telemetry. Pocket ID remains the applications' identity provider.
 - Public IPv4: `23.150.68.231`
 - SSH recovery: `ssh luna@23.150.68.231`
 - Private hostname: `gateway.tail3275e2.ts.net`
+- Persistent Tailscale IPv4: `100.91.55.91`
 - Public DNS: `id.flaked.org`, `flaked.org`, `jellyfin.flaked.org`, and
   `romm.flaked.org` point to Gateway.
 
@@ -65,8 +66,10 @@ sudo systemctl stop tailscale-bootstrap
 sudo nixos-rebuild switch --flake .#gateway --no-write-lock-file
 ```
 
-Confirm private SSH and public media access. From Lake, verify resolution of
-`gateway.tail3275e2.ts.net` and HTTP 200 from its TCP/8099 metrics endpoint.
+Confirm private SSH and public media access. From Lake, verify HTTP 200 from
+`http://100.91.55.91:8099/api/metrics`. Lake uses its LAN resolver, so telemetry
+uses Gateway's persistent address from `infrastructure/tailscale.nix` without
+depending on MagicDNS. Update that inventory if Gateway is re-enrolled.
 Nova does not trust arbitrary tailnet peers' forwarded client-address headers;
 public requests are attributed to Gateway until a specific trusted proxy identity
 is configured. TLS upstream certificate verification remains enabled.
