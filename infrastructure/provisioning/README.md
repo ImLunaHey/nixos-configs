@@ -1,16 +1,34 @@
 # Nix-managed Tailscale policy
 
-Terranix generates an OpenTofu configuration for the Tailscale policy. Applying
-the remote API configuration is an explicit operation, separate from
-`nixos-rebuild` and from untrusted PR CI.
+Terranix generates the OpenTofu configuration. Merges to `main` run the trusted
+GitHub deployment workflow: connect over Tailscale, apply the policy on Lake,
+verify access again, then deploy the selected hosts. Policy failure blocks all
+host deployments. PR validation never receives production credentials.
 
 The flake pins Terranix, OpenTofu comes from pinned nixpkgs, and the stack has a
 provider version plus a checksum lock for Linux x86-64 and Apple Silicon.
-The `infra-tailscale` command keeps state under
-`$XDG_STATE_HOME/nixos-configs/provisioning/` (default `~/.local/state/...`), with
-directory permissions 0700 and umask 077. Back up those directories securely.
-Run applies from one designated operator account; local state does not coordinate
-independent machines. A shared backend is required before automated applies.
+The authoritative state is on Lake at
+`/var/lib/nixos-configs/provisioning/tailscale`, owned by root with mode 0700.
+The policy OAuth client lives in SOPS, decrypted only on Lake at
+`/run/secrets/tailscale-policy`; it is independent of OpenBao and absent from
+GitHub runner environments. The GitHub enrollment client is separate.
+
+One workflow concurrency group serializes policy plus host deployment. A Linux
+`flock` also serializes the entire OpenTofu operation, including manual commands.
+The `deploy` command requires an existing imported state, saves an encrypted
+snapshot before and after its plan/apply, applies only its saved plan, and removes
+the plan afterward. It never imports or replaces an unknown policy automatically.
+
+Snapshots remain in the state's `backups/` directory. GitHub copies the latest
+encrypted snapshot off-host as a 90-day Actions artifact on every run, including
+failed runs when Lake is reachable. Only Luna and Lake's age identities can
+decrypt it. Preserve the SOPS identity and take a long-lived off-host copy when
+retiring the repository; artifact retention is not indefinite.
+
+Lake must be online to apply policy, so automated deployments pause if it is
+unavailable. Existing admin SSH/LAN access remains the recovery path. Do not
+create independent writable state on a laptop or another runner. The Darwin
+wrapper remains available for credential-free configuration validation.
 
 ## Tailscale adoption and changes
 
@@ -63,32 +81,44 @@ Run those commands on Lake only after confirming the saved configuration still
 maps 8443 to that upstream. Do not reset all Serve listeners. Verify the preview
 from Luna's account and verify its public Funnel URL is no longer accessible.
 
-Supply a policy read/write credential at runtime using `TAILSCALE_API_KEY` or
-the provider's OAuth environment variables. Never put credentials in Nix files.
+## First adoption and operator recovery
+
+Merge-to-deploy is enabled only after bootstrap. Follow
+[deployment setup](../../.github/DEPLOYMENT.md) to install the scoped credentials
+and SSH keys, import the existing policy, and verify access before setting the
+GitHub target list. Preserve the original live policy separately for rollback.
+
+On Lake, run administrative OpenTofu commands against the same state and runtime
+credentials used by automation. For example, from a trusted checkout:
 
 ```sh
-nix run .#infra-tailscale -- import tailscale_acl.fleet acl
-nix run .#infra-tailscale -- plan -out=reviewed.tfplan
-nix run .#infra-tailscale -- show reviewed.tfplan
-nix run .#infra-tailscale -- apply reviewed.tfplan
+sudo -n env XDG_STATE_HOME=/var/lib sh -c '
+  set -eu
+  set -a
+  . /run/secrets/tailscale-policy
+  set +a
+  exec /run/current-system/sw/bin/nix run "$1" -- import tailscale_acl.fleet acl
+' sh "path:$PWD#infra-tailscale"
 ```
 
-Import first; `overwrite_existing_content = false` prevents adopting by blindly
-replacing the live policy. Before the first apply, compare the imported policy
-with the explicit access list above. Incorporate any later console edits first.
-Save the original policy securely for rollback, keep the local LAN SSH recovery
-path available, and verify DNS over UDP/TCP, SSH, private HTTPS, cache downloads,
-telemetry and previews after applying. Confirm guest/backend denials as well.
-CI runs the allow/deny tests offline against audited identity/tag fixtures and
-rejects wildcard selectors, ranges and all-port permissions. This deliberately
-limited regression checker is not a replacement for Tailscale's validator:
-the provider validates syntax and access tests against live identities during a
-credentialed plan. Review device ownership and tags before the first apply.
-`prevent_destroy` and `reset_acl_on_destroy = false` protect against resetting the
-policy during resource deletion. Review the plan before applying.
+Import exactly once. Then use `plan -out=reviewed.tfplan`, `show reviewed.tfplan`,
+and `apply reviewed.tfplan` with the same command prefix, or `deploy` for the
+locked, backed-up plan/apply sequence. Relative plan filenames are inside the
+state directory. Before first apply, compare with the access list above and
+incorporate later console edits. Verify UDP/TCP DNS, SSH, private HTTPS, cache,
+telemetry and previews, plus guest/backend denials. Keep LAN recovery open.
 
-Commands run in the stack's state directory, so relative plan filenames above
-refer to that directory. The wrapper never applies automatically.
+CI runs offline allow/deny checks against audited identity/tag fixtures and
+rejects wildcard selectors, ranges and all-port permissions. The provider also
+validates syntax and access tests against live identities during plan; offline
+checks do not replace that validation. `prevent_destroy` and
+`reset_acl_on_destroy = false` prevent resetting policy through resource deletion.
+
+To recover lost state, stop automatic deployments by clearing the target variable,
+decrypt an off-host snapshot with an existing Luna/Lake age identity, and restore
+`terraform.tfstate` to Lake's protected state directory. Restore its SOPS bootstrap
+credentials as well. Run a plan and reconcile with the live tailnet before
+re-enabling deployment; restoring state alone does not roll back live policy.
 
 ## Validation
 
@@ -97,8 +127,8 @@ nix build .#checks.x86_64-linux.infrastructure
 nix run .#infra-tailscale -- validate
 ```
 
-PR CI performs credential-free checks. Live plans and applies require operator
-credentials and the live tailnet; PR validation never gets production credentials.
+PR CI performs credential-free checks. Live plans and applies run on Lake with its scoped credentials;
+PR validation never gets production credentials.
 When updating providers, regenerate `locks/<stack>.hcl` with
 `tofu providers lock -platform=linux_amd64 -platform=darwin_arm64` in an isolated
 directory containing the new generated configuration, then review the lock diff.

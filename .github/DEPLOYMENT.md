@@ -1,8 +1,12 @@
 # Push deployments over Tailscale
 
-`.github/workflows/deploy.yml` deploys committed `main` revisions from GitHub
-Actions. A commit-pinned Tailscale action joins an ephemeral runner to the tailnet,
-then SSH transfers the exact source snapshot for the target to build and activate.
+`.github/workflows/deploy.yml` applies policy and deploys committed `main`
+revisions from GitHub Actions. A commit-pinned Tailscale action joins an ephemeral
+runner, then SSH transfers the exact source snapshot to Lake for policy apply
+against persistent state. After a successful apply and connectivity check, it
+builds and activates each selected host. A failed policy apply blocks deployment.
+One concurrency group covers the complete rollout. Superseded revisions are
+rejected before connecting, and runs in progress are never cancelled by new pushes.
 Hosts do not poll GitHub or update inputs. Pull requests never receive deployment
 credentials or trigger deployments.
 
@@ -18,7 +22,9 @@ enabling it. Keep the target variable unset during the initial policy/key setup.
 1. Enrol each target in the existing tailnet. Home Linux servers retain their
    existing identities; Gateway needs the one-time setup in its README. Keep
    normal administrative SSH access for recovery.
-2. Import, review and apply `infrastructure/tailnet-policy.nix` using the
+2. Create the separate policy OAuth client described below, encrypt its credentials
+   in SOPS, and activate Lake's policy module through administrative SSH. Then
+   import, review and apply `infrastructure/tailnet-policy.nix` using the
    [provisioning instructions](../infrastructure/provisioning/README.md). It defines
    `tag:github-deploy`, owned by Luna's operator group, with TCP 22 access only to
    the reviewed inventory. Configure tag ownership before creating the OAuth
@@ -60,19 +66,31 @@ enabling it. Keep the target variable unset during the initial policy/key setup.
    the triggering revision. Remove retired VPN setup secrets and target variables
    from repository settings after the cutover is verified.
 
-The GitHub deployment identity only enrols tagged runners; it has no permission
-to edit the tailnet policy. Applying the policy remains a separate operator task.
+The GitHub enrollment credential only enrolls tagged runners; it cannot directly
+edit the policy. A separate policy OAuth client has `policy_file`,
+`devices:core:read`, and the required `devices:posture_attributes` scopes. Its
+credentials are SOPS-encrypted for Luna/Lake in `secrets/tailscale-policy.json`.
+Lake's module exposes them only to root at `/run/secrets/tailscale-policy`.
+Bootstrap that module and import the existing policy into
+`/var/lib/nixos-configs/provisioning/tailscale` before enabling GitHub. The first
+apply must retain the deployment tag's SSH access to Lake; policy tests enforce
+that route. GitHub invokes the policy apply over the same root-trusted SSH
+identity used for NixOS deployment.
+
+The workflow fetches an age-encrypted state snapshot and uploads it as a 90-day
+Actions artifact. Backups also stay on Lake; retain an off-host copy and the age
+identity for disaster recovery. See the provisioning guide for restoration.
 Keep the runner's bootstrap credentials in GitHub Secrets and any future OpenBao
 seal/bootstrap material in SOPS, so deployments can repair the secrets service
 without depending on it being available.
 
 The job retains read-only repository permissions, pinned actions, strict SSH
-host-key verification, and per-host concurrency. All remaining flake inputs are
+host-key verification, and rollout-wide concurrency. All remaining flake inputs are
 pinned public sources. The Tailscale client version is pinned explicitly; update
 that and the action commit deliberately.
 
 For manual deployment or recovery, use `python3 scripts/deploy.py HOST` from a
 clean checkout. `--target` selects an SSH address and `--build-only` builds without
 activation. Gateway's public SSH address remains available for bootstrap/recovery;
-CI never uses it. This configuration does not provision GitHub credentials or
-change the hosted tailnet policy automatically.
+CI never uses it. Initial GitHub credentials and state import are bootstrap steps; subsequent
+merges apply policy automatically before host activation.

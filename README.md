@@ -88,6 +88,7 @@ nixos-configs/
 | `smartd.nix` | SMART disk monitoring + notifications |
 | `storage.nix` | Disk mounts and NFS |
 | `t3code.nix` | T3 Code server and SSD code workspace |
+| `tailnet-policy.nix` | |
 | `telemetry.nix` | |
 
 ### `nova`

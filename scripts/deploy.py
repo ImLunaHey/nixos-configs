@@ -24,8 +24,12 @@ def main():
     parser.add_argument("host", choices=HOSTS)
     parser.add_argument("--target", help="Override user@hostname SSH destination")
     parser.add_argument("--revision", default="HEAD", help="Committed Git revision (default HEAD)")
-    parser.add_argument("--build-only", action="store_true", help="Build without activation")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--build-only", action="store_true", help="Build without activation")
+    mode.add_argument("--policy-only", action="store_true", help="Apply policy on Lake using its persistent state")
     args = parser.parse_args()
+    if args.policy_only and args.host != "lake":
+        parser.error("Policy application must run on Lake")
     repo = pathlib.Path(__file__).resolve().parent.parent
     target = args.target or HOSTS[args.host]
     if not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.@:-]*", target):
@@ -52,6 +56,21 @@ def main():
         run("git", "archive", "--format=tar", "-o", str(archive), tree, cwd=repo)
         run("scp", str(archive), f"{target}:{remote}/source.tar")
     run("ssh", target, f"tar -xf {remote}/source.tar -C {remote} && rm {remote}/source.tar")
+    if args.policy_only:
+        # Credential values stay on Lake, outside GitHub logs and Nix evaluation.
+        shell = f'''set -eu
+cd {shlex.quote(remote)}
+sudo -n env XDG_STATE_HOME=/var/lib sh -c '
+set -eu
+set -a
+. /run/secrets/tailscale-policy
+set +a
+exec /run/current-system/sw/bin/nix run "$1" -- deploy
+' sh "path:$PWD#infra-tailscale"
+'''
+        run("ssh", "-T", target, "sh -c " + shlex.quote(shell))
+        print(f"Applied tailnet policy from {sha}")
+        return
     tool = "darwin-rebuild" if args.host in {"pulsar", "comet"} else "nixos-rebuild"
     # Hosts resolve only pinned inputs. No git pull, --refresh, input overrides,
     # automatic dependency updates, automatic reboot, or unreviewed branch tip.

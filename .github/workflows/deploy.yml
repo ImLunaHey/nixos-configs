@@ -1,33 +1,31 @@
-name: Push Nix configurations
+name: Apply policy and deploy Nix configurations
 on:
   push:
     branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
+# Covers policy and ALL hosts, not just each individual matrix target.
+concurrency:
+  group: nixos-main-deployment
+  cancel-in-progress: false
 jobs:
   deploy:
-    # Opt in enrolled hosts through this repository variable. No public fallback.
     if: github.ref == 'refs/heads/main' && vars.TAILSCALE_DEPLOY_TARGETS != '' && vars.TAILSCALE_DEPLOY_TARGETS != '[]'
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      max-parallel: 1
-      matrix:
-        include: ${{ fromJSON(vars.TAILSCALE_DEPLOY_TARGETS || '[]') }}
-    concurrency:
-      group: deploy-${{ matrix.host }}
-      cancel-in-progress: false
+    timeout-minutes: 180
+    env:
+      DEPLOY_TARGETS: ${{ vars.TAILSCALE_DEPLOY_TARGETS }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Validate reviewed deployment target
+      - name: Validate targets and reject superseded revisions
         env:
-          DEPLOY_HOST: ${{ matrix.host }}
-          DEPLOY_TARGET: ${{ matrix.target }}
-        run: python3 scripts/check-deployment-target.py "$DEPLOY_HOST" "$DEPLOY_TARGET"
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          python3 scripts/check-deployment-target.py --list "$DEPLOY_TARGETS"
       - name: Join deployment tailnet
         uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4
         with:
@@ -58,38 +56,35 @@ jobs:
             ServerAliveInterval 15
             ServerAliveCountMax 4
           CONFIG
-      - name: Require Tailscale transport and push deployment
-        env:
-          DEPLOY_HOST: ${{ matrix.host }}
-          DEPLOY_TARGET: ${{ matrix.target }}
+      - name: Verify peer routes and authenticated SSH
+        run: python3 scripts/check-deployment-target.py --probe "$DEPLOY_TARGETS"
+      - name: Apply policy using persistent locked state on Lake
+        run: python3 scripts/deploy.py lake --target luna@100.94.132.48 --revision "$GITHUB_SHA" --policy-only
+      - name: Recheck access and deploy the exact revision
         run: |
-          python3 scripts/check-deployment-target.py "$DEPLOY_HOST" "$DEPLOY_TARGET"
+          python3 scripts/check-deployment-target.py --probe "$DEPLOY_TARGETS"
           python3 - <<'PY'
-          import ipaddress, json, os, subprocess, time
-          target = os.environ['DEPLOY_TARGET']
-          address = target.rsplit('@', 1)[-1]
-          if ipaddress.ip_address(address) not in ipaddress.ip_network('100.64.0.0/10'):
-              raise SystemExit('Refusing deployment: target is not a Tailscale IPv4 address')
-          # Enrolment and route installation can finish before the peer tunnel.
-          # Probe with the same identity and pinned host keys used for deployment.
-          for attempt in range(12):
-              route = json.loads(subprocess.check_output(
-                  ['ip', '-j', 'route', 'get', address], timeout=5))
-              if not route or route[0].get('dev') != 'tailscale0':
-                  raise SystemExit('Refusing deployment: target route does not use Tailscale tailscale0')
-              try:
-                  result = subprocess.run(
-                      ['ssh', '-o', 'ConnectTimeout=5', target, 'true'], timeout=8)
-                  if result.returncode == 0:
-                      break
-              except subprocess.TimeoutExpired:
-                  pass
-              if attempt == 11:
-                  raise SystemExit('Tailscale SSH connection did not become ready within 12 attempts')
-              print('Waiting for authenticated SSH over Tailscale...', flush=True)
-              time.sleep(2)
+          import json, os, subprocess
+          for target in json.loads(os.environ['DEPLOY_TARGETS']):
+              subprocess.run(['python3', 'scripts/deploy.py', target['host'],
+                              '--target', target['target'], '--revision', os.environ['GITHUB_SHA']], check=True)
           PY
-          python3 scripts/deploy.py "$DEPLOY_HOST" --target "$DEPLOY_TARGET" --revision "$GITHUB_SHA"
+      - name: Fetch encrypted state recovery snapshot
+        if: always()
+        run: |
+          ssh -T luna@100.94.132.48 sudo -n cat \
+            /var/lib/nixos-configs/provisioning/tailscale/backups/latest.tar.age \
+            > "$RUNNER_TEMP/tailscale-state.tar.age.tmp"
+          test -s "$RUNNER_TEMP/tailscale-state.tar.age.tmp"
+          mv "$RUNNER_TEMP/tailscale-state.tar.age.tmp" "$RUNNER_TEMP/tailscale-state.tar.age"
+      - name: Store encrypted recovery snapshot off-host
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: tailscale-state-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/tailscale-state.tar.age
+          if-no-files-found: error
+          retention-days: 90
       - name: Diagnose failed Tailscale deployment
         if: failure()
         run: sudo tailscale status || true
