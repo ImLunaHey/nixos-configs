@@ -7,7 +7,7 @@
     bind = "0.0.0.0";
     interface = "enp1s0";
     firewallInterface = "tailscale0";
-    client = "100.94.132.48";
+    client = "100.75.169.97"; # Tower, matching infrastructure/tailscale.nix.
   };
 
   virtualisation.oci-containers.backend = "docker";

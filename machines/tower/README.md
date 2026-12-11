@@ -36,7 +36,8 @@ For a future reinstall, regenerate the hardware configuration after formatting.
    with `sudo nixos-install --flake .#tower` from that checkout. The pinned
    private flake inputs may require access from the build machine.
 6. Reboot and verify `ssh luna@<LAN-IP>`. Enrol with
-   `sudo tailscale up --accept-dns=false`, then verify `ssh luna@tower`.
+   `sudo tailscale up --accept-dns=true`, then verify `ssh luna@tower`.
+   Apply the telemetry and Nova DNS grants described below before enabling DNS.
 
 Use this manual installation flow for the bootstrap; `scripts/install.sh`
 assumes the older hosts' VPN and disk-provisioning setup.
@@ -92,15 +93,29 @@ the upstream repository, run its Go/component tests and Nix package builds,
 push, then update the pinned `fleet-monitor` input here before deploying.
 
 `fleet-monitor.service` on Tower serves the dashboard at `http://10.0.0.161:8099/`
-and polls fixed private endpoints with independent timeouts. Its QR code opens
+and polls Tailscale MagicDNS endpoints with independent timeouts. Its QR code opens
 that address on phones and tablets, with responsive cards and scrollable ZFS
 tables. It binds IPv4 interfaces but accepts only loopback and `10.0.0.0/24`
 clients; TCP 8099 is opened only on `enp7s0`. Reserve Tower’s DHCP address so
-the link remains valid. No WAN forwarding is configured. Lake/Nova bind their LAN addresses
-and retain source-specific firewall rules allowing Tower; Macs use the source
-allowlist in the agent. Addresses must remain stable. There is no separate API
-key. Gateway accepts Lake over Tailscale on TCP 8099, which needs the explicit
-tailnet grant documented in `machines/gateway/README.md`.
+the QR link remains valid. No WAN forwarding is configured.
+
+Telemetry peer names live in `infrastructure/tailscale.nix`. Tower polls all five
+agents directly, including Gateway; Lake no longer proxies Gateway. Comet's
+current MagicDNS name is `lunas-macbook-pro-2.tail3275e2.ts.net`. LAN address changes
+do not affect polling. Update the inventory if a tailnet device is renamed.
+
+Agents bind IPv4 wildcard so they can start before Tailscale connects. Their
+application allowlists accept only loopback and Tower's persistent Tailscale IPv4
+(`100.75.169.97`), and Linux telemetry firewall rules allow that source on
+`tailscale0`. There is no separate API key. Re-enrolling Tower requires updating
+the source allowlists and tailnet policy; these addresses are not DHCP leases.
+
+Tower enables Tailscale DNS declaratively. The tailnet uses Nova as its global
+resolver, so Tower needs **both** the telemetry and DNS grants in
+`infrastructure/telemetry-grants.json`. Merge that fragment into the existing
+tailnet policy and run its tests before deploying; it is not a replacement policy.
+Remove the obsolete Lake-to-Gateway TCP 8099 grant and its test when migrating.
+The fragment also tests that Tower cannot reach unrelated server ports.
 
 The UI shows NVIDIA dedicated VRAM, AMD reserved UMA, and Apple shared-memory
 usage separately. Intel i915 utilization works with CAP_PERFMON; shared-memory
@@ -115,11 +130,14 @@ new replacement members share a physical slot. Drive temperatures come from the
 existing SMART sensor service. Dataset totals include currently available
 shared space; no storage configuration is changed.
 
-Macs currently run upstream's standalone per-user LaunchAgent, installed with
+Macs currently run a per-user LaunchAgent, originally installed with
 `fleet-monitor/scripts/install-macos-agent.sh`. The old bootstrap plist was
 moved out of LaunchAgents; the new label is `org.fleet-monitor.agent`.
 Use the hash-verified v0.5.0 Darwin release binary and set `METRICS_PROCESSES=1`
-when running that installer. The declarative NixOS and Darwin agents use
+when running that installer, with `METRICS_BIND=0.0.0.0` and
+`METRICS_ALLOWED_CLIENTS=100.75.169.97,127.0.0.1`. Keep those values in the active
+`~/Library/LaunchAgents/org.fleet-monitor.agent.plist` when updating an existing
+installation, then reload the LaunchAgent. The declarative NixOS and Darwin agents use
 `services.fleet-monitor.processes.enable = true`. Updating the Nix input alone
 does not update the Macs' standalone LaunchAgents.
 Before adopting the nix-darwin-managed agent, remove the standalone plist to

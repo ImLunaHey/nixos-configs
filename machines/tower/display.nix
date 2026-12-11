@@ -1,5 +1,11 @@
-{ ... }:
+{ lib, ... }:
+let peers = import ../../infrastructure/tailscale.nix; in
 {
+  services.tailscale.extraSetFlags = [ "--accept-dns=true" ];
+  systemd.services.fleet-monitor = {
+    after = [ "tailscaled.service" ];
+    wants = [ "tailscaled.service" ];
+  };
   services.udev.extraRules = ''
     SUBSYSTEM=="drm", KERNEL=="card[0-9]*", KERNELS=="0000:01:00.0", SYMLINK+="dri/tower-display"
   '';
@@ -38,13 +44,7 @@
       apiKeyFile = "/var/lib/fleet-monitor-secrets/unifi-api-key";
     };
     environment.NVIDIA_SMI = "/run/current-system/sw/bin/nvidia-smi";
-    peers = {
-      lake = "http://10.0.0.46:8099/api/metrics";
-      nova = "http://10.0.0.178:8099/api/metrics";
-      gateway = "http://10.0.0.46:8099/api/peers/gateway";
-      pulsar = "http://10.0.0.107:8099/api/metrics";
-      comet = "http://10.0.0.127:8099/api/metrics";
-    };
+    peers = lib.mapAttrs (_: name: "http://${name}:8099/api/metrics") peers.telemetryNames;
     healthChecks = { Inkling = "http://127.0.0.1:8080/health"; "T3 Code" = "http://127.0.0.1:3773/"; };
     kiosk = { enable = true; environment.WLR_DRM_DEVICES = "/dev/dri/tower-display"; };
   };

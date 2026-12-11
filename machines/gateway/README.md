@@ -24,7 +24,7 @@ access while ensuring these are the only gateway-initiated home-server flows:
 | Source | Destination | Allowed traffic |
 | --- | --- | --- |
 | `tag:gateway` | Nova `100.106.184.73` | TCP 9443 (Jellyfin), 9444 (RomM) |
-| Lake `100.94.132.48` | `tag:gateway` | TCP 8099 (telemetry) |
+| Tower `100.75.169.97` | `tag:gateway` | TCP 8099 (telemetry) |
 | `tag:github-deploy` | Enrolled deployment targets | TCP 22 |
 
 Gateway must not carry `tag:server`, advertise subnet routes, or be an exit node.
@@ -66,10 +66,11 @@ sudo systemctl stop tailscale-bootstrap
 sudo nixos-rebuild switch --flake .#gateway --no-write-lock-file
 ```
 
-Confirm private SSH and public media access. From Lake, verify HTTP 200 from
-`http://100.91.55.91:8099/api/metrics`. Lake uses its LAN resolver, so telemetry
-uses Gateway's persistent address from `infrastructure/tailscale.nix` without
-depending on MagicDNS. Update that inventory if Gateway is re-enrolled.
+Confirm private SSH and public media access. From Tower, verify HTTP 200 from
+`http://gateway.tail3275e2.ts.net:8099/api/metrics`. Tower uses MagicDNS and polls
+Gateway directly. The required policy additions and tests are in
+`infrastructure/telemetry-grants.json` at the repository root. Gateway's standalone
+flake repeats Tower's source address; keep it aligned with `infrastructure/tailscale.nix`.
 Nova does not trust arbitrary tailnet peers' forwarded client-address headers;
 public requests are attributed to Gateway until a specific trusted proxy identity
 is configured. TLS upstream certificate verification remains enabled.
@@ -77,7 +78,7 @@ is configured. TLS upstream certificate verification remains enabled.
 ## Public firewall and first login
 
 The public firewall admits TCP 22, 80 and 443. Pocket ID and OAuth2 Proxy bind
-loopback. Telemetry is source-restricted to Lake on `tailscale0` and also checked
+loopback. Telemetry is source-restricted to Tower on `tailscale0` and also checked
 by the application's allowlist. The former public VPN relay/STUN ports are closed.
 
 On a fresh installation, `/var/lib/gateway-bootstrap/access.caddy` restricts
