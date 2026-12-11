@@ -4,15 +4,16 @@
   fetchurl,
   makeBinaryWrapper,
   autoPatchelfHook,
+  vulkan-loader,
 }:
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "t3code";
-  version = "0.1.7";
+  version = "0.1.16-nightly.20261211.6081";
 
   src = fetchurl {
     url = "https://github.com/pingdotgg/t3code/releases/download/v${finalAttrs.version}/t3-${finalAttrs.version}-linux-x64.tar.gz";
-    hash = "sha256-wImJK/eSLi5zxvRKXR6hJcmfcON4wYNhy77S+6GSDmw=";
+    hash = "sha256-DIhvfwZDTeaorJaGFe/6fc40ByfQHz95xP5Qt64GUyk=";
   };
 
   sourceRoot = "t3-${finalAttrs.version}-linux-x64";
@@ -21,12 +22,13 @@ stdenv.mkDerivation (finalAttrs: {
     makeBinaryWrapper
     autoPatchelfHook
   ];
-  buildInputs = [ stdenv.cc.cc.lib ];
+  buildInputs = [ stdenv.cc.cc.lib vulkan-loader ];
 
-  # The upstream archive also bundles an Alpine-only optional addon. NixOS
-  # uses the GNU variant; remove the incompatible musl binary before patching.
+  # The upstream archive also bundles Alpine-only optional addons. NixOS
+  # uses the GNU variants; remove incompatible musl binaries before patching.
   postUnpack = ''
     rm -rf "$sourceRoot/node_modules/@yuuang/ffi-rs-linux-x64-musl"
+    rm -rf "$sourceRoot/node_modules/@koromix/koffi-linux-x64/musl_x64"
   '';
 
   # The CLI is a Bun self-contained executable. Stripping it removes embedded
