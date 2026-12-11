@@ -43,7 +43,6 @@ get_key_services() {
   [[ -f "$REPO_ROOT/machines/$machine/caddy.nix" ]]    && services+=("Caddy")
   grep -q './ndi.nix' "$REPO_ROOT/machines/$machine/default.nix" 2>/dev/null && services+=("NDI capture")
   [[ -f "$REPO_ROOT/machines/$machine/obs.nix" ]]      && services+=("OBS Studio")
-  [[ -f "$REPO_ROOT/machines/$machine/minecraft.nix" ]] && services+=("Minecraft (ATM10)")
   [[ -f "$REPO_ROOT/machines/$machine/smartd.nix" ]]   && services+=("ZFS + SMART monitoring")
   [[ -f "$REPO_ROOT/machines/$machine/t3code.nix" ]]   && services+=("T3 Code")
   [[ -f "$REPO_ROOT/machines/$machine/inference.nix" ]] && services+=("Inkling 2 Mini")
@@ -60,8 +59,6 @@ get_key_services() {
 get_purpose() {
   case "$1" in
     nova)    echo "Media server, reverse proxy" ;;
-    gilbert) echo "Media ripping (ARM), Minecraft server, NFS storage" ;;
-    void)    echo "NAS with ZFS RAID storage" ;;
     lake)    echo "NAS / data lake" ;;
     tower)   echo "Headless coding / local LLM host" ;;
     *)       echo "—" ;;
@@ -105,7 +102,6 @@ machine_sections() {
         caddy.nix)                  echo "| \`$fname\` | Reverse proxy virtual hosts |" ;;
         ndi.nix)                    echo "| \`$fname\` | Optional Elgato NDI sender (not imported by Nova) |" ;;
         obs.nix)                    echo "| \`$fname\` | Headless OBS Studio, OBS Blade control and VNC over Tailscale |" ;;
-        minecraft.nix)              echo "| \`$fname\` | Minecraft server (ATM10 / NeoForge) |" ;;
         smartd.nix)                 echo "| \`$fname\` | SMART disk monitoring + notifications |" ;;
         t3code.nix)                 echo "| \`$fname\` | T3 Code server and SSD code workspace |" ;;
         default.nix)                echo "| \`$fname\` | Imports all machine modules |" ;;
@@ -169,8 +165,9 @@ nixos-configs/
 │   └── default/           # Generic starter flake for downstream users
 ├── machines/              # NixOS hosts (Linux)
 │   ├── nova/              # Media server / reverse proxy
-│   ├── gilbert/           # Media ripping / Minecraft / NFS
-│   └── void/              # NAS (ZFS RAID)
+│   ├── lake/              # Shared storage / media tools
+│   ├── tower/             # Coding / local LLM host
+│   └── gateway/           # Public ingress / Pocket ID
 ├── darwin/                # macOS hosts (nix-darwin)
 │   ├── common.nix         # Shared macOS system config + Homebrew
 │   └── pulsar/            # Mac mini
@@ -351,7 +348,7 @@ existing SMB share exposes them at \`smb://lake/media/movies\` and
 \`smb://lake/media/shows\`; reconnect relevant SMB clients to Lake.
 Nova mounts Lake's read-only NFSv4 exports at \`/mnt/movies\` and \`/mnt/shows\`.
 Jellyfin and Watchstate bind these to their existing \`/media/movies\` and
-\`/media/shows\` paths. Music and YouTube continue to use Void via \`/mnt/media\`.
+\`/media/shows\` paths. Music and YouTube use Lake via \`/mnt/media\`.
 
 Lake's SMB media share creates files as 0644 and directories as 0755. The
 \`lake-media-permissions\` service adds missing read/traverse permissions before
@@ -362,17 +359,9 @@ For immediate access when copying media with rsync, include
 \`--chmod=Da+rx,Fa+r\` alongside \`-a\`. After other imports, run
 \`sudo systemctl start lake-media-permissions.service\` or wait for its timer.
 
-For the shows migration, pause Nova's \`nixos-upgrade.timer\` before merging,
-then deploy Lake before Nova and restore Nova's timer afterward. Both hosts
-otherwise auto-upgrade independently. If Nova updates first and fails waiting
-for Lake's export, restart \`mnt-shows.mount\`, \`docker-jellyfin\`, and
-\`docker-watchstate\` on Nova once Lake is ready.
-
-Before deleting Void's original shows, verify Nova's \`findmnt /mnt/shows\`
-points to Lake, check episode playback and Watchstate access, and verify the
-copied files still match the source (including any changes since the initial
-copy). This configuration change does not delete or redirect Void's original
-shows directory.
+All shared storage, including games and photos, is served by Lake. Gilbert and
+Void are permanently retired; their disks and historical backups are not erased
+by removing their configuration.
 
 ## Secrets Management
 
@@ -430,7 +419,7 @@ git commit -m "chore: update flake.lock"
 
 ## Machine notifications
 
-Nova, Gilbert, Void, and Lake send brrr.now push notifications at startup and
+Nova and Lake send brrr.now push notifications at startup and
 before an orderly shutdown or reboot, using their existing encrypted brrr token.
 The first deployment also sends a startup notification. Normal configuration
 switches do not restart the lifecycle notifier.

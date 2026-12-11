@@ -25,11 +25,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    nix-minecraft = {
-      url = "github:Infinidoge/nix-minecraft";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     disko = {
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -51,7 +46,7 @@
     };
   };
 
-  outputs = inputs@{ self, nixpkgs, nixpkgs-t3code, nixpkgs-darwin, sops-nix, nix-minecraft, disko, nix-darwin, home-manager, cache-domains, ... }: {
+  outputs = inputs@{ self, nixpkgs, nixpkgs-t3code, nixpkgs-darwin, sops-nix, disko, nix-darwin, home-manager, cache-domains, ... }: {
     packages = nixpkgs.lib.genAttrs [ "x86_64-linux" "aarch64-darwin" ] (system:
       let pkgs = nixpkgs.legacyPackages.${system};
       in nixpkgs.lib.optionalAttrs (system == "x86_64-linux") {
@@ -88,28 +83,6 @@
           ./common.nix
           ./machines/nova
           sops-nix.nixosModules.sops
-        ];
-      };
-
-      gilbert = nixpkgs.lib.nixosSystem {
-        system = "x86_64-linux";
-        modules = [
-          inputs.fleet-monitor.nixosModules.default
-          ./common.nix
-          ./machines/gilbert
-          sops-nix.nixosModules.sops
-          nix-minecraft.nixosModules.minecraft-servers
-        ];
-      };
-
-      void = nixpkgs.lib.nixosSystem {
-        system = "x86_64-linux";
-        modules = [
-          inputs.fleet-monitor.nixosModules.default
-          ./common.nix
-          ./machines/void
-          sops-nix.nixosModules.sops
-          disko.nixosModules.disko
         ];
       };
 

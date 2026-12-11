@@ -18,7 +18,7 @@
   # slot 6 (JP2930HQ3NW7WH), and slot 7 (JP2911HQ3JV4KH).
   # The system NVMe is separate: Samsung 990 PRO, serial S6Z2NJ0TA25178W.
 
-  # Shared storage for Nova, Gilbert and their backups. SMB uses the same paths.
+  # Shared storage for Nova and LAN backups. SMB uses the same paths.
   services.nfs.server = {
     enable = true;
     exports = ''
@@ -27,8 +27,7 @@
       /mnt/storage/media 10.0.0.0/24(rw,sync,no_subtree_check,root_squash)
       /mnt/storage/games 10.0.0.0/24(rw,sync,no_subtree_check,root_squash)
       /mnt/storage/photos 10.0.0.0/24(rw,sync,no_subtree_check,no_root_squash)
-      /mnt/storage/rips gilbert(rw,sync,no_subtree_check,no_root_squash)
-      /mnt/storage/backups 10.0.0.0/24(rw,sync,no_subtree_check,no_root_squash) gilbert(rw,sync,no_subtree_check,no_root_squash)
+      /mnt/storage/backups 10.0.0.0/24(rw,sync,no_subtree_check,no_root_squash)
     '';
   };
 

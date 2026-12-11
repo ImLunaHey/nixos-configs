@@ -98,6 +98,9 @@ and [maintained SSO plugin](https://github.com/Buco7854/jellyfin-plugin-sso).
 
 # November 2026 service rollout
 
+This section records the historical rollout. Gilbert and Void were permanently
+retired in December 2026; all current shared storage is served by Lake.
+
 Service images use release tags plus manifest digests (Lancache publishes no
 release tags, so its reference is digest-only). Nix and development-tool inputs
 are locked. MariaDB stays on its current LTS line, 12.3.3; Immich's PostgreSQL
@@ -261,7 +264,7 @@ setup; keep the separately created `pocket-id-flaked-smtp` sending key.
 
 ### RomM library layout
 
-Void's games share stores platform directories directly at its root (for
+Lake's games share stores platform directories directly at its root (for
 example `gba/`), with firmware under `bios/<platform>/`. RomM 5.4's default
 `roms/{platform}/{game}` does not match that layout and causes game downloads
 to return 404 even while the catalog and covers load normally. Nova's RomM

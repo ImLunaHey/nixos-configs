@@ -26,7 +26,7 @@ let
     disk_total_kb=$(${pkgs.coreutils}/bin/df -P / | ${pkgs.gawk}/bin/awk 'NR==2 {print $2}')
     disk_used_kb=$(${pkgs.coreutils}/bin/df -P / | ${pkgs.gawk}/bin/awk 'NR==2 {print $3}')
 
-    # ZFS pools — only present on hosts with zfs (void). systemd unit PATH
+    # ZFS pools — only present on hosts with ZFS. systemd unit PATH
     # doesn't include /run/current-system/sw/bin, so use the absolute path
     # rather than `command -v zpool`. The existence test then naturally
     # falls back to [] on hosts without zfs installed.

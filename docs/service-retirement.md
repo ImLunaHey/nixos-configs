@@ -58,3 +58,15 @@ Synapse/PostgreSQL data and old dumps, and Gateway's `/var/lib/netbird-control-p
 remain available for deliberate archival or later deletion. Existing backup
 archives and Git history retain the retired secrets; this is not credential
 revocation or secure erasure. Preserve recovery keys until archival is complete.
+
+## Permanently retired hosts
+
+Gilbert and Void are permanently offline and no longer deployment targets. Their
+host configurations, Tower dashboard entries, Gilbert-specific NFS exports,
+Minecraft input/password, and Void host-key restore files are removed. Their age
+recipients are removed and the shared SOPS data key is rotated. Existing secret
+values remain unchanged for the active machines; historical Git revisions still
+contain previously shared secrets. Disk contents and backup archives are retained.
+
+All current Nova storage mounts already point to Lake. No mount migration or
+media deletion is part of retiring these hosts.

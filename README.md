@@ -17,8 +17,9 @@ nixos-configs/
 │   └── default/           # Generic starter flake for downstream users
 ├── machines/              # NixOS hosts (Linux)
 │   ├── nova/              # Media server / reverse proxy
-│   ├── gilbert/           # Media ripping / Minecraft / NFS
-│   └── void/              # NAS (ZFS RAID)
+│   ├── lake/              # Shared storage / media tools
+│   ├── tower/             # Coding / local LLM host
+│   └── gateway/           # Public ingress / Pocket ID
 ├── darwin/                # macOS hosts (nix-darwin)
 │   ├── common.nix         # Shared macOS system config + Homebrew
 │   └── pulsar/            # Mac mini
@@ -44,11 +45,9 @@ nixos-configs/
 | Host | IP | Purpose | Key Services |
 |------|----|---------|--------------|
 | `gateway` | `` | — | — |
-| `gilbert` | `DHCP` | Media ripping (ARM), Minecraft server, NFS storage | Minecraft (ATM10),`arm` |
 | `lake` | `DHCP` | NAS / data lake | ZFS + SMART monitoring,T3 Code |
 | `nova` | `DHCP` | Media server, reverse proxy | Caddy,OBS Studio,Cloudflare DNS sync,`jellyfin`,`pihole`,`uptime-kuma`,`romm-db`,`romm`,`immich-server`,`immich-machine-learning`,`immich-redis`,`immich-postgres`,`watchstate`,`rustfs` |
 | `tower` | `DHCP` | Headless coding / local LLM host | T3 Code,Inkling 2 Mini |
-| `void` | `DHCP` | NAS with ZFS RAID storage | ZFS + SMART monitoring |
 
 ## Machine Details
 
@@ -68,24 +67,6 @@ nixos-configs/
 | `pocket-id.nix` | |
 | `tailscale.nix` | |
 | `telemetry-module.nix` | |
-
-### `gilbert`
-
-**IP:** `DHCP` &nbsp; **Purpose:** Media ripping (ARM), Minecraft server, NFS storage
-
-| File | Role |
-|------|------|
-| `backups.nix` | |
-| `containers.nix` | Docker container definitions |
-| `default.nix` | Imports all machine modules |
-| `hardware-configuration.nix` | Generated hardware config (do not edit) |
-| `hardware.nix` | GPU drivers and hardware acceleration |
-| `minecraft.nix` | Minecraft server (ATM10 / NeoForge) |
-| `networking.nix` | DHCP, firewall, Tailscale |
-| `services.nix` | SOPS secret declarations |
-| `storage.nix` | Disk mounts and NFS |
-| `telemetry.nix` | |
-| `arm-config/` | ARM app config (`arm.yaml`) + `Dockerfile` |
 
 ### `lake`
 
@@ -145,21 +126,6 @@ nixos-configs/
 | `inference.nix` | |
 | `networking.nix` | DHCP, firewall, Tailscale |
 | `t3code.nix` | T3 Code server and SSD code workspace |
-
-### `void`
-
-**IP:** `DHCP` &nbsp; **Purpose:** NAS with ZFS RAID storage
-
-| File | Role |
-|------|------|
-| `default.nix` | Imports all machine modules |
-| `hardware-configuration.nix` | Generated hardware config (do not edit) |
-| `networking.nix` | DHCP, firewall, Tailscale |
-| `samba.nix` | |
-| `services.nix` | SOPS secret declarations |
-| `smartd.nix` | SMART disk monitoring + notifications |
-| `storage.nix` | Disk mounts and NFS |
-| `telemetry.nix` | |
 
 ### T3 Code on Lake
 
@@ -324,7 +290,7 @@ existing SMB share exposes them at `smb://lake/media/movies` and
 `smb://lake/media/shows`; reconnect relevant SMB clients to Lake.
 Nova mounts Lake's read-only NFSv4 exports at `/mnt/movies` and `/mnt/shows`.
 Jellyfin and Watchstate bind these to their existing `/media/movies` and
-`/media/shows` paths. Music and YouTube continue to use Void via `/mnt/media`.
+`/media/shows` paths. Music and YouTube use Lake via `/mnt/media`.
 
 Lake's SMB media share creates files as 0644 and directories as 0755. The
 `lake-media-permissions` service adds missing read/traverse permissions before
@@ -335,17 +301,9 @@ For immediate access when copying media with rsync, include
 `--chmod=Da+rx,Fa+r` alongside `-a`. After other imports, run
 `sudo systemctl start lake-media-permissions.service` or wait for its timer.
 
-For the shows migration, pause Nova's `nixos-upgrade.timer` before merging,
-then deploy Lake before Nova and restore Nova's timer afterward. Both hosts
-otherwise auto-upgrade independently. If Nova updates first and fails waiting
-for Lake's export, restart `mnt-shows.mount`, `docker-jellyfin`, and
-`docker-watchstate` on Nova once Lake is ready.
-
-Before deleting Void's original shows, verify Nova's `findmnt /mnt/shows`
-points to Lake, check episode playback and Watchstate access, and verify the
-copied files still match the source (including any changes since the initial
-copy). This configuration change does not delete or redirect Void's original
-shows directory.
+All shared storage, including games and photos, is served by Lake. Gilbert and
+Void are permanently retired; their disks and historical backups are not erased
+by removing their configuration.
 
 ## Secrets Management
 
@@ -403,7 +361,7 @@ git commit -m "chore: update flake.lock"
 
 ## Machine notifications
 
-Nova, Gilbert, Void, and Lake send brrr.now push notifications at startup and
+Nova and Lake send brrr.now push notifications at startup and
 before an orderly shutdown or reboot, using their existing encrypted brrr token.
 The first deployment also sends a startup notification. Normal configuration
 switches do not restart the lifecycle notifier.

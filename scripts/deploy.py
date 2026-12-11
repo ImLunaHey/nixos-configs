@@ -9,7 +9,7 @@ import sys
 import tempfile
 
 HOSTS = {
-    "nova": "luna@nova", "gilbert": "luna@gilbert", "void": "luna@void",
+    "nova": "luna@nova",
     "lake": "luna@lake", "tower": "luna@tower", "gateway": "luna@23.150.68.231",
     "pulsar": "xo@pulsar", "comet": "luna@comet",
 }
