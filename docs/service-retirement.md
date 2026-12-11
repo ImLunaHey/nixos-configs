@@ -70,3 +70,20 @@ contain previously shared secrets. Disk contents and backup archives are retaine
 
 All current Nova storage mounts already point to Lake. No mount migration or
 media deletion is part of retiring these hosts.
+
+## Completed cleanup (2026-12-11)
+
+- Removed the Matrix and NetBird Cloudflare records and the Matrix Kuma monitor.
+  No NetBird, Anvil, Gilbert or Void monitors were present.
+- Removed NetBird's Pocket ID client and its exclusive user group after taking
+  a consistent database backup; retained application clients and users are unchanged.
+- Revoked stored NetBird setup keys, expired its personal access tokens, and
+  removed the old GitHub NetBird secret and deployment-target variable.
+- Removed Gilbert and Void from Tailscale and removed Gilbert's policy alias and
+  grant. The active media/telemetry/ShelfRip grants remain in place.
+- The local NetBird client is disconnected, clearing its stale split-DNS rules.
+  Client applications on other personal devices are outside Nix deployment.
+
+Automatic deployment stays disabled until the dedicated Tailscale CI identity is
+configured. Retired data, historical credentials in backups, and offline disks
+are retained; revoking current access does not erase those archives.
