@@ -26,6 +26,9 @@ denied; return traffic for an allowed connection does not need a reverse grant.
 - Luna and Rachel can query Nova's DNS on **both TCP and UDP 53**. Tower has its
   own DNS grant. Lake, Nova and Gateway use LAN/provider DNS with `accept-dns=false`.
 - Tower alone polls the five fleet agents on TCP 8099.
+- Ephemeral `tag:github-deploy` runners can reach only Tower, Lake, Nova and Gateway
+  on TCP 22, as listed in `../deployment-targets.json`. They use GitHub's DNS and
+  have no grants to applications, previews, caches, databases, or Mac SSH.
 - Nova, Comet and Pulsar can download from Lake's Nix cache on TCP 5000. Tower and
   Gateway do not configure that cache. Lake's own cache access is local.
 - Gateway can reach only Nova's dedicated Jellyfin/RomM proxy ports (TCP 9443/9444).
@@ -42,8 +45,9 @@ denied; return traffic for an allowed connection does not need a reverse grant.
 No direct database, Redis, NFS, SMB, raw application-backend or arbitrary
 member-to-member access is granted. LAN traffic is outside the tailnet policy;
 this does not change the existing LAN storage/firewall rules. The fleet uses
-OpenSSH, so the unused Tailscale SSH rules are removed. Deployment CI remains
-inactive/ungranted until explicitly configured per `.github/DEPLOYMENT.md`.
+OpenSSH, so the unused Tailscale SSH rules are removed. The deployment tag has
+its narrow SSH grant, but workflow activation still requires credentials, host
+key setup, and a target list per [deployment instructions](../../.github/DEPLOYMENT.md).
 
 Public Funnel capability is removed, including the old `tag:factory-funnel`
 permission. Keep that tag's ownership definition until Lake is retagged, but it
@@ -94,7 +98,7 @@ nix run .#infra-tailscale -- validate
 ```
 
 PR CI performs credential-free checks. Live plans and applies require operator
-credentials and the live tailnet; CI never gets production credentials.
+credentials and the live tailnet; PR validation never gets production credentials.
 When updating providers, regenerate `locks/<stack>.hcl` with
 `tofu providers lock -platform=linux_amd64 -platform=darwin_arm64` in an isolated
 directory containing the new generated configuration, then review the lock diff.

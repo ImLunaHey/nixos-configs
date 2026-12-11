@@ -6,6 +6,10 @@ on:
       - 'infrastructure/**'
       - 'tests/infrastructure.nix'
       - 'tests/tailnet-policy.py'
+      - 'tests/test_deployment_target.py'
+      - 'scripts/check-deployment-target.py'
+      - 'machines/tower/default.nix'
+      - '.github/workflows/deploy.yml'
       - '.github/workflows/infrastructure.yml'
 permissions:
   contents: read
@@ -21,6 +25,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31
+      - name: Check deployment target validation
+        run: python3 -m unittest discover -s tests -p test_deployment_target.py
       - name: Check tailnet access boundaries
         run: nix build --no-link .#checks.x86_64-linux.infrastructure
       - name: Validate pinned provider schema

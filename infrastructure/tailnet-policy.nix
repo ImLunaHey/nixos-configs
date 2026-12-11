@@ -5,7 +5,12 @@ let
   rachel = "rachel.burman@gmail.com";
   fleet = with peers; [ tower lake nova gateway pulsar comet ];
   previewPorts = import ./lake-preview-ports.nix;
-in {
+  deploymentTargets = builtins.fromJSON (builtins.readFile ./deployment-targets.json);
+  deploymentAddresses = builtins.attrValues deploymentTargets;
+in
+# CI and the policy share an inventory; never let it drift from fleet addresses.
+assert builtins.all (host: deploymentTargets.${host} == peers.${host}) (builtins.attrNames deploymentTargets);
+{
   # Default deny: each grant names its callers, destination and protocol/port.
   groups."group:operators" = [ luna ];
   hosts = { inherit (peers) tower lake nova gateway pulsar comet; };
@@ -16,6 +21,8 @@ in {
 
     # Key-authenticated OpenSSH for administration and manual deployments.
     { src = [ "group:operators" ]; dst = fleet; ip = [ "tcp:22" ]; }
+    # Ephemeral GitHub runners get only SSH to reviewed NixOS deployment targets.
+    { src = [ "tag:github-deploy" ]; dst = deploymentAddresses; ip = [ "tcp:22" ]; }
     # Private Caddy applications and HTTP -> HTTPS redirects.
     { src = [ "group:operators" ]; dst = [ peers.nova ]; ip = [ "tcp:80" "tcp:443" ]; }
     # OBS Blade/WebSocket and the headless OBS desktop.
@@ -38,6 +45,7 @@ in {
   # These machines use OpenSSH, not Tailscale SSH. No implicit self/root access.
   ssh = [];
   tagOwners = {
+    "tag:github-deploy" = [ "group:operators" ];
     "tag:gateway" = [ "group:operators" ];
     "tag:server" = [ "group:operators" ];
     # Retain the existing device tag during adoption, without Funnel capability.
@@ -46,6 +54,18 @@ in {
   # Previews are private. No member or server may publish a public Funnel.
   nodeAttrs = [];
   tests = telemetry.tests ++ [
+    {
+      src = "tag:github-deploy";
+      accept = map (address: "${address}:22") deploymentAddresses;
+      deny = [ "${peers.comet}:22" "${peers.pulsar}:22" ] ++
+        builtins.concatMap (address: map (port: "${address}:${toString port}")
+          [ 53 80 443 2049 3773 4455 5000 5432 5900 6379 8080 8086 8099 8443 8787 9443 9444 ]) fleet;
+    }
+    {
+      src = "tag:github-deploy";
+      proto = "udp";
+      deny = builtins.concatMap (address: map (port: "${address}:${toString port}") [ 22 53 443 ]) fleet;
+    }
     {
       src = "tag:gateway";
       accept = [ "${peers.nova}:9443" "${peers.nova}:9444" ];

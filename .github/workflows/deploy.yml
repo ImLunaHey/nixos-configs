@@ -23,12 +23,18 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Validate reviewed deployment target
+        env:
+          DEPLOY_HOST: ${{ matrix.host }}
+          DEPLOY_TARGET: ${{ matrix.target }}
+        run: python3 scripts/check-deployment-target.py "$DEPLOY_HOST" "$DEPLOY_TARGET"
       - name: Join deployment tailnet
         uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4
         with:
           oauth-client-id: ${{ secrets.TAILSCALE_DEPLOY_CLIENT_ID }}
           oauth-secret: ${{ secrets.TAILSCALE_DEPLOY_CLIENT_SECRET }}
           tags: tag:github-deploy
+          args: --accept-dns=false --accept-routes=false
           version: 1.104.5
           hostname: github-deploy-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Configure deployment SSH identity
@@ -57,6 +63,7 @@ jobs:
           DEPLOY_HOST: ${{ matrix.host }}
           DEPLOY_TARGET: ${{ matrix.target }}
         run: |
+          python3 scripts/check-deployment-target.py "$DEPLOY_HOST" "$DEPLOY_TARGET"
           python3 - <<'PY'
           import ipaddress, json, os, subprocess, time
           target = os.environ['DEPLOY_TARGET']

@@ -16,7 +16,9 @@ steps below to preserve Lake's port 8443 preview as private Serve.
 Use [Nix-managed provisioning](provisioning/README.md) to import, plan and apply
 it with Terranix/OpenTofu; do not apply the telemetry fragment as a full policy.
 See [Tower setup](../machines/tower/README.md) and [Gateway setup](../machines/gateway/README.md).
-CI setup and its separate tag are in [deployment instructions](../.github/DEPLOYMENT.md).
+The separate `tag:github-deploy` can reach only the four reviewed Linux hosts
+on TCP 22. Its target inventory and bootstrap steps are in
+[deployment instructions](../.github/DEPLOYMENT.md).
 
 # Jellyfin upgrade and Pocket ID
 
