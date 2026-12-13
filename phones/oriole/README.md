@@ -92,3 +92,62 @@ Changes to the kernel, early UI, firmware or bootstrap still need a
 separately reviewed paired installation. Consult
 `devices/google-oriole/permanent.md` and `docs/recovery.md` in
 android-nixos before changing the installed image.
+
+## Launcher and lock screen
+
+[default.nix](default.nix) selects two independent layouts. Replace
+[launcher.nix](launcher.nix) or [lockscreen.nix](lockscreen.nix) with a Nix
+expression returning a background and a list of widgets. You can use Nix
+functions to generate a grid or import another layout. For instance, a
+minimal launcher file can contain just these two controls.
+
+```nix
+{
+  background = "102430";
+  widgets = [
+    { kind = "system"; text = "System"; bounds = [ 60 400 960 180 ]; bg = "384960"; }
+    { kind = "power"; text = "Power"; bounds = [ 60 620 960 180 ]; bg = "384960"; }
+  ];
+}
+```
+
+Each widget takes `bounds = [ left top width height ]` in 1080 × 2400
+portrait pixels. Colours are six hex digits without a leading hash.
+`fg` sets text colour, `bg` fills a tile and `radius` rounds it. Valid
+font sizes are 30, 38, 44, 64 and 108. Text is centred, printable ASCII
+up to 48 characters. Leave space for translations and changing readings.
+A screen has at most 48 non-overlapping rectangles.
+
+- Both screens support `text`, `panel`, `battery`, `clock` and `date`.
+  The clock uses system UTC. Early boot only establishes a build-time
+  lower bound, so it may be inaccurate.
+- Launcher buttons use `sketch`, `watch`, `wifi`, `batteryApp`, `system`,
+  `power` or `lock`. Give each a label in `text` and a background. Keep
+  System and Power accessible. `slot` and `storage` display status.
+- Lock screens require one each of `prompt`, `dots`, `erase` and digits
+  `"0"` through `"9"`. Key labels come from the renderer. Only the
+  keypad accepts input. No widget executes a shell command.
+
+Run `scripts/switch-oriole` to build and validate the layout. An older
+bootstrap ignores the file until a separately installed renderer is in
+place. With the renderer, `scripts/switch-oriole --apply` or `--rollback`
+changes both layouts in one generation. A layout change locks the screen.
+Older generations without the file use the built-in keypad and original
+Home screen. Keep your PIN when rolling back.
+
+On first use set and confirm six digits on the phone. Subsequent boots
+and waking from display sleep require that PIN. There is currently no
+on-screen reset or PIN change. Never put the PIN in this repository.
+This guards the touchscreen. The unlocked bootloader, unencrypted disk,
+paired SSH access and signed deployment authority remain separate.
+
+## Tailscale
+
+Join Wi-Fi, start the paired local SSH service, then run
+`ssh-pixel oriole-tailscale-login` and approve the device privately.
+Use `ssh-pixel 'tailscale status'` to check the result. Incoming
+connections are blocked, Tailscale SSH is off and the Wi-Fi resolver
+stays in use. Rejoin Wi-Fi after a reboot. Login state lives in a
+root-only directory on unencrypted storage under /nix/var. Revoke
+the node if the phone is lost or before handing it to someone else.
+A generation rollback does not erase this identity.
