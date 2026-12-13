@@ -72,7 +72,13 @@
       pkgs = nixpkgs.legacyPackages.x86_64-linux;
     };
 
+    # Build the phone separately with scripts/build-oriole. It has no
+    # remote root or CI deployment target.
+    lib.mkOriole = import ./phones/oriole/system.nix;
+
     nixosModules = {
+      oriole = ./phones/oriole;
+
       default = ./profiles/base.nix;
       base = ./profiles/base.nix;
     };
