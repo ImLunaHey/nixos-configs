@@ -167,6 +167,13 @@ let
             [ -r "$input" ] || continue
             rpm=$(cat "$input" 2>/dev/null) || continue
             fan=$(basename "$input" _input)
+            # WTR MAX channel mapping. The memory fan has no usable RPM signal.
+            case "$fan" in
+              fan2) echo "fan2_label: CPU" ;;
+              fan3) echo "fan3_label: Base" ;;
+              fan4) continue ;;
+              fan5) echo "fan5_label: HDD" ;;
+            esac
             echo "$fan: $rpm"
           done
         done
