@@ -123,8 +123,12 @@ Comet shows battery charge/charging state. Mac disk activity resolves APFS to
 the physical SSD. CPU/GPU percentage-axis labels are intentionally smaller than
 main values; all graphs label the two-minute time window.
 
-Lake's card shows fan speeds beside Online in channel order. Hover over a
-reading for its channel number and RPM. A zero can indicate an unused header.
+Lake supplies short labels for its WTR MAX fan channels so the kiosk can show
+CPU (2), Base (3) and HDD (5) beside Online without a mouse. The mapping is
+inferred from controller readings and the [WTR MAX community mapping](https://github.com/phyrexia/wtr-max-fans#limitations).
+Lake omits channel 4 because it has no usable speed signal. The other channels
+continue to report zero if they stop. Fleet Monitor v0.6.0 ignores the label
+fields and displays just the speeds until the dashboard is upgraded.
 
 Lake's ZFS panel reports scan/pool health, raw used/total, physical drive slots,
 capacity, temperatures, read/write rates, IOPS, busy time and errors. The old and
