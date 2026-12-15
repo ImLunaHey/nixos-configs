@@ -1,0 +1,48 @@
+#!/bin/sh
+# Resolve pinned ARM packages locally. Only --apply contacts the paired phone.
+set -eu
+case "$#:${1:-}" in
+  0:|1:--apply) ;;
+  *) echo 'Usage: scripts/oriole-packages [--apply]' >&2; exit 2 ;;
+esac
+root=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
+port=$(CDPATH= cd -- "${ANDROID_NIXOS:-$root/../android-nixos}" && pwd)
+test -f "$port/devices/google-oriole/full.nix"
+expr='let
+  port = builtins.getFlake ("path:" + builtins.getEnv "PORT");
+  pkgs = port.inputs.nixpkgs.legacyPackages.aarch64-linux;
+  packages = import (builtins.toPath (builtins.getEnv "HOST_MODULE") + "/packages.nix") { inherit pkgs; };
+in builtins.concatStringsSep "\n" (map (pkg: pkg.outPath) packages)'
+if command -v nix >/dev/null; then
+    paths=$(PORT="$port" HOST_MODULE="$root/phones/oriole" \
+      nix --extra-experimental-features "nix-command flakes" eval --impure --raw --expr "$expr")
+else
+    tmp=$(mktemp -d)
+    trap 'rm -rf "$tmp"' EXIT
+    cp -R "$port/flake.nix" "$port/flake.lock" "$port/modules" "$port/devices" "$tmp/"
+    paths=$(docker run --rm --platform linux/arm64 --entrypoint nix \
+        -v "$tmp:/port:ro" -v "$root/phones/oriole:/host:ro" \
+        -e PORT=/port -e HOST_MODULE=/host nixos/nix:2.31.2 \
+        --extra-experimental-features "nix-command flakes" eval --impure --raw --expr "$expr")
+fi
+test -n "$paths" || exit 0
+printf '%s\n' "$paths" | while IFS= read -r path; do
+    printf '%s\n' "$path" | LC_ALL=C grep -Eq '^/nix/store/[a-z0-9]{32}-[a-zA-Z0-9._+=-]+$' || exit 1
+done
+printf '%s\n' "$paths"
+test "${1:-}" = --apply || exit 0
+set -f
+for path in $paths; do
+    ssh-pixel "set -eu
+      test \"\$(id -u)\" = 1000
+      test -f /run/oriole-online
+      test -f /nix/var/nix/.oriole-registered
+      test \"\$(stat -c %d /nix)\" = \"\$(stat -c %d \"\$HOME\")\"
+      test \"\$(stat -c %d /)\" != \"\$(stat -c %d \"\$HOME\")\"
+      pkg='$path'
+      nix-store --realise \"\$pkg\"
+      nix --offline store verify --sigs-needed 1 \"\$pkg\"
+      if ! nix --offline profile list --json | grep -Fq \"\\\"\$pkg\\\"\"; then
+        nix --offline profile add \"\$pkg\"
+      fi"
+done

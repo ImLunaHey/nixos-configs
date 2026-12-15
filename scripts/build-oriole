@@ -1,0 +1,28 @@
+#!/bin/sh
+# Build public artifacts only. Never pass USB, host keys or private firmware.
+set -eu
+root=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
+port=$(CDPATH= cd -- "${ANDROID_NIXOS:-$root/../android-nixos}" && pwd)
+test -f "$port/devices/google-oriole/full.nix"
+out=${1:-"$root/result-oriole"}
+test ! -e "$out" && test ! -L "$out" || { echo "Choose a fresh output directory" >&2; exit 2; }
+expr='(import (builtins.toPath (builtins.getEnv "HOST_MODULE") + "/system.nix")
+  (builtins.getFlake ("path:" + builtins.getEnv "PORT"))).config.system.build.oriolePermanent'
+if [ "$(uname -s)" = Linux ] && command -v nix >/dev/null; then
+    export HOST_MODULE="$root/phones/oriole" PORT="$port"
+    exec nix --extra-experimental-features "nix-command flakes" build --impure --expr "$expr" --out-link "$out"
+fi
+# On Apple Silicon use the same isolated Linux builder as the port.
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+mkdir "$tmp/port" "$tmp/artifacts"
+cp -R "$port/flake.nix" "$port/flake.lock" "$port/modules" "$port/devices" "$tmp/port/"
+docker run --rm --platform linux/arm64 --entrypoint sh \
+    -v "$tmp/port:/port:ro" -v "$root/phones/oriole:/host:ro" \
+    -v "$tmp/artifacts:/out" -e PORT=/port -e HOST_MODULE=/host \
+    nixos/nix:2.31.2 -ec '
+      nix --extra-experimental-features "nix-command flakes" build --impure --expr "$1" -o /tmp/result
+      cp -L /tmp/result/initrd /tmp/result/system.tar.xz /out/
+    ' build "$expr"
+mkdir "$out"
+cp "$tmp/artifacts/initrd" "$tmp/artifacts/system.tar.xz" "$out/"

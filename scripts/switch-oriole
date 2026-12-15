@@ -1,0 +1,35 @@
+#!/bin/sh
+# Build locally, then run nixos-rebuild switch through the paired SSH session.
+set -eu
+umask 077
+root=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
+host="$root/phones/oriole"
+case "$#:${1:-}" in
+    1:--rollback) exec python3 "$host/send.py" --rollback ;;
+    0:|1:--apply) ;;
+    *) echo "Usage: scripts/switch-oriole [--apply | --rollback]" >&2; exit 2 ;;
+esac
+port=$(CDPATH= cd -- "${ANDROID_NIXOS:-$root/../android-nixos}" && pwd)
+test -f "$port/devices/google-oriole/full.nix"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+mkdir "$tmp/out"
+if [ "${1:-}" = --apply ]; then
+    ssh-pixel 'test -S /run/oriole-switch.sock && nix-store -qR /run/current-system' > "$tmp/out/known"
+    test -s "$tmp/out/known"
+else
+    : > "$tmp/out/known"
+fi
+if [ "$(uname -s)" = Linux ] && command -v nix >/dev/null; then
+    PORT="$port" HOST_MODULE="$host" OUT="$tmp/out" sh "$host/export.sh"
+else
+    mkdir "$tmp/port"
+    cp -R "$port/flake.nix" "$port/flake.lock" "$port/modules" "$port/devices" "$tmp/port/"
+    docker run --rm --platform linux/arm64 --entrypoint sh \
+        -v "$tmp/port:/port:ro" -v "$host:/host:ro" -v "$tmp/out:/out" \
+        -e PORT=/port -e HOST_MODULE=/host -e OUT=/out \
+        nixos/nix:2.31.2 /host/export.sh
+fi
+cat "$tmp/out/target"
+test "${1:-}" = --apply || exit 0
+python3 "$host/send.py" "$tmp/out"
