@@ -78,7 +78,7 @@ are not added together or subtracted from the memory headline. Low disk space, Z
 drive activity use restrained status colours, with a rebuild progress bar.
 
 The implementation lives in [ImLunaHey/fleet-monitor](https://github.com/ImLunaHey/fleet-monitor),
-pinned to v0.5.0 by this repository's flake lock. Nix downloads the published
+pinned to v0.6.0 by this repository's flake lock. Nix downloads the published
 collector binaries and single-file HTML with fixed hashes; host rebuilds do not
 compile the dashboard or collector. Its public NixOS module supplies the Go
 agent, React/Tailwind dashboard, TanStack Query polling, TanStack Table storage
@@ -123,6 +123,9 @@ Comet shows battery charge/charging state. Mac disk activity resolves APFS to
 the physical SSD. CPU/GPU percentage-axis labels are intentionally smaller than
 main values; all graphs label the two-minute time window.
 
+Lake's card shows fan speeds beside Online in channel order. Hover over a
+reading for its channel number and RPM. A zero can indicate an unused header.
+
 Lake's ZFS panel reports scan/pool health, raw used/total, physical drive slots,
 capacity, temperatures, read/write rates, IOPS, busy time and errors. The old and
 new replacement members share a physical slot. Drive temperatures come from the
@@ -132,7 +135,7 @@ shared space; no storage configuration is changed.
 Macs currently run a per-user LaunchAgent, originally installed with
 `fleet-monitor/scripts/install-macos-agent.sh`. The old bootstrap plist was
 moved out of LaunchAgents; the new label is `org.fleet-monitor.agent`.
-Use the hash-verified v0.5.0 Darwin release binary and set `METRICS_PROCESSES=1`
+Use the hash-verified v0.6.0 Darwin release binary and set `METRICS_PROCESSES=1`
 when running that installer, with `METRICS_BIND=0.0.0.0` and
 `METRICS_ALLOWED_CLIENTS=100.75.169.97,127.0.0.1`. Keep those values in the active
 `~/Library/LaunchAgents/org.fleet-monitor.agent.plist` when updating an existing
