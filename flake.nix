@@ -6,7 +6,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     fleet-monitor = {
-      url = "github:ImLunaHey/fleet-monitor/v0.6.0";
+      url = "github:ImLunaHey/fleet-monitor/v0.7.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
