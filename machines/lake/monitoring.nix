@@ -1,4 +1,4 @@
-{ brrrNotify, pkgs, ... }:
+{ brrrNotify, config, pkgs, ... }:
 let
   healthCheck = pkgs.writeShellApplication {
     name = "lake-health-check";
@@ -51,6 +51,11 @@ let
   };
 in
 {
+  # The WTR MAX uses an IT8613E, supported by the out-of-tree it87 driver.
+  boot.extraModulePackages = [ config.boot.kernelPackages.it87 ];
+  boot.kernelModules = [ "it87" ];
+  environment.systemPackages = [ pkgs.lm_sensors ];
+
   systemd.services.lake-health-monitor = {
     description = "Monitor Lake application health";
     serviceConfig = {

@@ -161,6 +161,15 @@ let
         echo "temperatures: CPU ''${cpu_temp}°C    GPU ''${gpu_temp}°C    NVMe ''${nvme_temp}°C"
         echo "drives: HDDs ($hdd_count) ''${hdd_temps:-no readings}    max ''${hdd_max}°C"
         printf '%s' "$drive_readings"
+        for hw in /sys/class/hwmon/hwmon*; do
+          [ "$(cat "$hw/name" 2>/dev/null || true)" = it8613 ] || continue
+          for input in "$hw"/fan*_input; do
+            [ -r "$input" ] || continue
+            rpm=$(cat "$input" 2>/dev/null) || continue
+            fan=$(basename "$input" _input)
+            echo "$fan: $rpm"
+          done
+        done
         echo "pool: $pool_text"
         echo "capacity: $capacity_text"
         echo "services: $services_text"
