@@ -6,7 +6,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     fleet-monitor = {
-      url = "github:ImLunaHey/fleet-monitor/v0.7.0";
+      url = "github:ImLunaHey/fleet-monitor/90c4dca75ae9877558b2a626fff932c9a0b46acb";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -88,6 +88,8 @@
         specialArgs.t3codePkgs = nixpkgs-t3code.legacyPackages.x86_64-linux;
         modules = [
           inputs.fleet-monitor.nixosModules.default ./profiles/base.nix ./machines/tower
+          # Use the per-core dashboard until the next published release includes it.
+          { services.fleet-monitor.dashboardPackage = inputs.fleet-monitor.packages.x86_64-linux.dashboard-source; }
         ];
       };
 

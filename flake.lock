@@ -64,17 +64,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1797307832,
-        "narHash": "sha256-Zzr0rpciI0lpr+do340ED3WHfrZXskoquUqWDAlo+5s=",
+        "lastModified": 1797816174,
+        "narHash": "sha256-XuhOrB03V1Rm/IbAH4PYmffK5Ip16dOYnlgQ+TqGxd8=",
         "owner": "ImLunaHey",
         "repo": "fleet-monitor",
-        "rev": "719ffe877136f82a4557276020c99a03ad923497",
+        "rev": "90c4dca75ae9877558b2a626fff932c9a0b46acb",
         "type": "github"
       },
       "original": {
         "owner": "ImLunaHey",
-        "ref": "v0.7.0",
         "repo": "fleet-monitor",
+        "rev": "90c4dca75ae9877558b2a626fff932c9a0b46acb",
         "type": "github"
       }
     },
