@@ -78,9 +78,12 @@ are not added together or subtracted from the memory headline. Low disk space, Z
 drive activity use restrained status colours, with a rebuild progress bar.
 
 The implementation lives in [ImLunaHey/fleet-monitor](https://github.com/ImLunaHey/fleet-monitor),
-pinned to v0.7.0 by this repository's flake lock. Nix downloads the published
-collector binaries and single-file HTML with fixed hashes; host rebuilds do not
-compile the dashboard or collector. Its public NixOS module supplies the Go
+pinned to commit `90c4dca` in the shared flake. Tower builds the dashboard from
+source to show 100% per busy logical core. Collectors still use hash-verified
+v0.7.0 binaries. Remove Tower's `dashboardPackage` override when updating to
+a release that includes the per-core display.
+
+The upstream NixOS module supplies the Go
 agent, React/Tailwind dashboard, TanStack Query polling, TanStack Table storage
 tables, and optional Cage/Chromium kiosk. This repository contains only host
 configuration and source-specific firewall policy.
