@@ -40,7 +40,8 @@ denied; return traffic for an allowed connection does not need a reverse grant.
 - Luna's account (`ImLunaHey@github`) can administer the six fleet machines over
   key-authenticated SSH (TCP 22), use Nova's private applications (TCP 80/443),
   control OBS (Nova TCP 4455/5900), access T3 (Lake/Tower TCP 3773), and use Tower's
-  inference API (TCP 8080).
+  inference API (TCP 8080). Luna can also access Lake's authenticated SMB shares,
+  including Time Machine, on TCP 445 (for example, `smb://lake/files`).
 - Luna and Rachel can query Nova's DNS on **both TCP and UDP 53**. Tower has its
   own DNS grant. Lake, Nova and Gateway use LAN/provider DNS with `accept-dns=false`.
 - Tower alone polls the five fleet agents on TCP 8099.
@@ -60,7 +61,7 @@ denied; return traffic for an allowed connection does not need a reverse grant.
   and Tower's preview on TCP 443 remain reachable **only by Luna's account**.
   New preview ports require explicit policy changes, not an open port range.
 
-No direct database, Redis, NFS, SMB, raw application-backend or arbitrary
+No direct database, Redis, NFS, raw application-backend or arbitrary
 member-to-member access is granted. LAN traffic is outside the tailnet policy;
 this does not change the existing LAN storage/firewall rules. The fleet uses
 OpenSSH, so the unused Tailscale SSH rules are removed. The deployment tag has

@@ -21,6 +21,8 @@ assert builtins.all (host: deploymentTargets.${host} == peers.${host}) (builtins
 
     # Key-authenticated OpenSSH for administration and manual deployments.
     { src = [ "group:operators" ]; dst = fleet; ip = [ "tcp:22" ]; }
+    # Authenticated SMB shares, including Time Machine, on Lake.
+    { src = [ "group:operators" ]; dst = [ peers.lake ]; ip = [ "tcp:445" ]; }
     # Ephemeral GitHub runners get only SSH to reviewed NixOS deployment targets.
     { src = [ "tag:github-deploy" ]; dst = deploymentAddresses; ip = [ "tcp:22" ]; }
     # Private Caddy applications and HTTP -> HTTPS redirects.
@@ -59,7 +61,7 @@ assert builtins.all (host: deploymentTargets.${host} == peers.${host}) (builtins
       accept = map (address: "${address}:22") deploymentAddresses;
       deny = [ "${peers.comet}:22" "${peers.pulsar}:22" ] ++
         builtins.concatMap (address: map (port: "${address}:${toString port}")
-          [ 53 80 443 2049 3773 4455 5000 5432 5900 6379 8080 8086 8099 8443 8787 9443 9444 ]) fleet;
+          [ 53 80 443 445 2049 3773 4455 5000 5432 5900 6379 8080 8086 8099 8443 8787 9443 9444 ]) fleet;
     }
     {
       src = "tag:github-deploy";
@@ -72,13 +74,13 @@ assert builtins.all (host: deploymentTargets.${host} == peers.${host}) (builtins
       deny = [
         "${peers.nova}:22" "${peers.nova}:53" "${peers.nova}:443" "${peers.nova}:8096"
         "${peers.lake}:22" "${peers.lake}:8787" "${peers.lake}:2049" "${peers.lake}:8086"
-        "${peers.lake}:5000" "${peers.lake}:8443" "${peers.comet}:22"
+        "${peers.lake}:445" "${peers.lake}:5000" "${peers.lake}:8443" "${peers.comet}:22"
       ];
     }
     {
       src = peers.nova;
       accept = [ "${peers.lake}:8787" "${peers.lake}:5000" ];
-      deny = [ "${peers.lake}:8086" "${peers.lake}:22" "${peers.lake}:5432" "${peers.lake}:6379" "${peers.lake}:8443" "${peers.comet}:22" ];
+      deny = [ "${peers.lake}:445" "${peers.lake}:8086" "${peers.lake}:22" "${peers.lake}:5432" "${peers.lake}:6379" "${peers.lake}:8443" "${peers.comet}:22" ];
     }
     {
       src = peers.lake;
@@ -89,11 +91,12 @@ assert builtins.all (host: deploymentTargets.${host} == peers.${host}) (builtins
       accept = (map (host: "${host}:22") fleet) ++ [
         "${peers.nova}:53" "${peers.nova}:80" "${peers.nova}:443" "${peers.nova}:4455" "${peers.nova}:5900"
         "${peers.tower}:3773" "${peers.tower}:8080" "${peers.tower}:443" "${peers.lake}:3773"
+        "${peers.lake}:445"
       ] ++ (map (port: "${peers.lake}:${toString port}") previewPorts);
       deny = [
         "${peers.nova}:8096" "${peers.nova}:3001" "${peers.nova}:9000" "${peers.nova}:8099"
         "${peers.lake}:5432" "${peers.lake}:6379" "${peers.lake}:8086" "${peers.lake}:8787"
-        "${peers.lake}:2049" "${peers.lake}:445" "${peers.lake}:8099" "${peers.lake}:12345"
+        "${peers.lake}:2049" "${peers.lake}:139" "${peers.lake}:8099" "${peers.lake}:12345"
       ];
     }
     {
@@ -108,7 +111,7 @@ assert builtins.all (host: deploymentTargets.${host} == peers.${host}) (builtins
       deny = [
         "${peers.nova}:22" "${peers.nova}:80" "${peers.nova}:443" "${peers.nova}:8096"
         "${peers.nova}:4455" "${peers.nova}:5900" "${peers.nova}:9444" "${peers.nova}:8099"
-        "${peers.lake}:22" "${peers.lake}:443" "${peers.lake}:3773" "${peers.lake}:5000"
+        "${peers.lake}:22" "${peers.lake}:443" "${peers.lake}:445" "${peers.lake}:3773" "${peers.lake}:5000"
         "${peers.lake}:8086" "${peers.lake}:8443" "${peers.tower}:8080" "${peers.comet}:22"
       ] ++ (map (port: "${peers.lake}:${toString port}") previewPorts);
     }
@@ -120,7 +123,7 @@ assert builtins.all (host: deploymentTargets.${host} == peers.${host}) (builtins
     }
   ] ++ map (host: {
     src = host;
-    accept = [ "${peers.lake}:5000" "${peers.nova}:53" "${peers.nova}:443" ];
+    accept = [ "${peers.lake}:445" "${peers.lake}:5000" "${peers.nova}:53" "${peers.nova}:443" ];
     deny = [ "${peers.nova}:8099" "${peers.lake}:8086" "${peers.lake}:5432" ];
   }) [ peers.comet peers.pulsar ];
 }
