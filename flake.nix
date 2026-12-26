@@ -13,6 +13,9 @@
     # NixOS servers track nixos-unstable.
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
+    # Update Home Assistant independently of the fleet-wide system pin.
+    nixpkgs-home-assistant.url = "github:NixOS/nixpkgs/nixos-unstable";
+
     # Toolchain for T3 Code and its coding providers.
     nixpkgs-t3code.url = "github:NixOS/nixpkgs/a349d4b3ce421fa2a68b233bf13609665ebf0884";
 
@@ -105,6 +108,7 @@
       };
 
       lake = nixpkgs.lib.nixosSystem {
+        specialArgs.homeAssistantPkgs = inputs.nixpkgs-home-assistant.legacyPackages.x86_64-linux;
         system = "x86_64-linux";
         specialArgs.t3codePkgs = nixpkgs-t3code.legacyPackages.x86_64-linux;
         specialArgs.thediscdbScan = self.packages.x86_64-linux.thediscdb-scan;

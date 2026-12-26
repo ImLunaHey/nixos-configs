@@ -41,7 +41,8 @@ denied; return traffic for an allowed connection does not need a reverse grant.
   key-authenticated SSH (TCP 22), use Nova's private applications (TCP 80/443),
   control OBS (Nova TCP 4455/5900), access T3 (Lake/Tower TCP 3773), and use Tower's
   inference API (TCP 8080). Luna can also access Lake's authenticated SMB shares,
-  including Time Machine, on TCP 445 (for example, `smb://lake/files`).
+  including Time Machine, on TCP 445 (for example, `smb://lake/files`), and
+  Home Assistant at `http://lake:8124` over Tailscale.
 - Luna and Rachel can query Nova's DNS on **both TCP and UDP 53**. Tower has its
   own DNS grant. Lake, Nova and Gateway use LAN/provider DNS with `accept-dns=false`.
 - Tower alone polls the five fleet agents on TCP 8099.

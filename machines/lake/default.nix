@@ -3,6 +3,7 @@
   imports = [
     ./tailnet-policy.nix
     ./hardware-configuration.nix
+    ./home-assistant.nix
     ./cache.nix
     ./kache.nix
     ./lancache.nix
