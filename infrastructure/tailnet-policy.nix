@@ -43,6 +43,8 @@ assert builtins.all (host: deploymentTargets.${host} == peers.${host}) (builtins
     { src = [ peers.nova ]; dst = [ peers.lake ]; ip = [ "tcp:8787" ]; }
     # Shared Jellyfin uses its authenticated TLS proxy, never the raw backend.
     { src = [ rachel ]; dst = [ peers.nova ]; ip = [ "tcp:9443" ]; }
+    # Home Assistant on Lake.
+    { src = [ "group:operators" ]; dst = [ peers.lake ]; ip = [ "tcp:8124" ]; }
   ];
   # These machines use OpenSSH, not Tailscale SSH. No implicit self/root access.
   ssh = [];
@@ -91,7 +93,7 @@ assert builtins.all (host: deploymentTargets.${host} == peers.${host}) (builtins
       accept = (map (host: "${host}:22") fleet) ++ [
         "${peers.nova}:53" "${peers.nova}:80" "${peers.nova}:443" "${peers.nova}:4455" "${peers.nova}:5900"
         "${peers.tower}:3773" "${peers.tower}:8080" "${peers.tower}:443" "${peers.lake}:3773"
-        "${peers.lake}:445"
+        "${peers.lake}:445" "${peers.lake}:8124"
       ] ++ (map (port: "${peers.lake}:${toString port}") previewPorts);
       deny = [
         "${peers.nova}:8096" "${peers.nova}:3001" "${peers.nova}:9000" "${peers.nova}:8099"
@@ -112,7 +114,7 @@ assert builtins.all (host: deploymentTargets.${host} == peers.${host}) (builtins
         "${peers.nova}:22" "${peers.nova}:80" "${peers.nova}:443" "${peers.nova}:8096"
         "${peers.nova}:4455" "${peers.nova}:5900" "${peers.nova}:9444" "${peers.nova}:8099"
         "${peers.lake}:22" "${peers.lake}:443" "${peers.lake}:445" "${peers.lake}:3773" "${peers.lake}:5000"
-        "${peers.lake}:8086" "${peers.lake}:8443" "${peers.tower}:8080" "${peers.comet}:22"
+        "${peers.lake}:8124" "${peers.lake}:8086" "${peers.lake}:8443" "${peers.tower}:8080" "${peers.comet}:22"
       ] ++ (map (port: "${peers.lake}:${toString port}") previewPorts);
     }
     {
