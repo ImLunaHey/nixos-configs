@@ -1,8 +1,9 @@
-{ pkgs, ... }:
+{ pkgs, homeAssistantPkgs, ... }:
 {
   # ClickHouse already publishes 8123 on loopback. Use Lake's trusted
   # Tailscale interface for the UI without opening a LAN firewall port.
   services.home-assistant = {
+    package = homeAssistantPkgs.home-assistant;
     enable = true;
     extraComponents = [
       "apple_tv"
